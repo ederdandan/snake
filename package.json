@@ -1,7 +1,7 @@
 {
   "name": "serpente-arena",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Jogo de serpente 360° em mundo infinito, PWA com sala online P2P.",
   "scripts": {
     "test": "node tests/multiplayer-harness.js"

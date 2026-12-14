@@ -503,6 +503,39 @@ async function createSession(guestCount, mode) {
   check('partida segue viva após saída voluntária',
     players.slice(1).every(p => snapshot(p).phase === 'playing'));
 
+  console.log('\n== 13) Modo Clássico Nokia (solo) ==');
+  peerRegistry.clear(); netQueue.length = 0; netLatencyMs = 0;
+  const classicPlayer = createPlayer('Classico');
+  await step([classicPlayer], 0.2);
+  classicPlayer.state.mode = 'classic';
+  classicPlayer.state.classicWallMode = 'die';
+  classicPlayer.game.startArenaMatch();
+  await step([classicPlayer], 1);
+  check('clássico iniciou jogando', classicPlayer.state.phase === 'playing' && !!classicPlayer.state.classic,
+    `cobra=${classicPlayer.state.classic.snake.length} maçãs=${classicPlayer.state.classic.apples}`);
+  // força comer: coloca a maçã na frente da cabeça
+  const c1 = classicPlayer.state.classic;
+  c1.food = { x: c1.snake[0].x + c1.dir.x, y: c1.snake[0].y + c1.dir.y };
+  await step([classicPlayer], 0.5);
+  check('comeu a maçã e cresceu', c1.apples === 1 && c1.snake.length === 4,
+    `maçãs=${c1.apples} tamanho=${c1.snake.length}`);
+  // parede mata
+  c1.snake = [{ x: 18, y: 9 }, { x: 17, y: 9 }, { x: 16, y: 9 }];
+  c1.dir = { x: 1, y: 0 }; c1.queue = []; c1.food = { x: 0, y: 0 };
+  await step([classicPlayer], 0.5);
+  check('parede mata encerra com recorde salvo',
+    classicPlayer.state.phase === 'gameover' && classicPlayer.state.classicBest === 1,
+    `fase=${classicPlayer.state.phase} recorde=${classicPlayer.state.classicBest}`);
+  // atravessa a parede
+  classicPlayer.state.classicWallMode = 'wrap';
+  classicPlayer.game.startArenaMatch();
+  const c2 = classicPlayer.state.classic;
+  c2.snake = [{ x: 18, y: 9 }, { x: 17, y: 9 }, { x: 16, y: 9 }];
+  c2.dir = { x: 1, y: 0 }; c2.queue = []; c2.food = { x: 5, y: 5 };
+  await step([classicPlayer], 0.5);
+  check('atravessa a parede e continua', classicPlayer.state.phase === 'playing' && c2.snake[0].x < 18,
+    `cabeça x=${c2.snake[0].x}`);
+
   const fails = results.filter(r => !r.ok);
   console.log(`\nResumo: ${results.length - fails.length}/${results.length} verificações OK; ` +
     `${fails.length} problema(s) encontrado(s).`);

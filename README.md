@@ -1,7 +1,7 @@
 # Serpente Arena
 
 Jogo de cobrinha em arena 360° (PWA, sem build): mundo infinito sem bordas,
-arenas competitivas solo, 2v2 e 3v3, bots até o nível Insano, 7 temas
+arenas competitivas solo, 2v2 e 3v3, modo Clássico Nokia de grade 19×19, bots até o nível Insano, 7 temas
 (incluindo Nokia 3310 e Caderno), 7 espécies (2 desbloqueáveis), obstáculos,
 6 itens especiais, estatísticas locais e missões do dia.
 
@@ -14,6 +14,14 @@ Não tem fim de partida: quem morre renasce com escudo e massa inicial —
 anfitrião, convidado ou solo — e os demais seguem jogando. Onda e recorde
 são individuais. A sessão dura enquanto os jogadores quiserem; só sai quem
 sair pelo menu de pausa.
+
+## Modo Clássico Nokia
+
+Cobrinha de grade 19×19 no visual LCD verde, solo: maçã, velocidade que
+sobe a cada maçã, recorde próprio e alternância entre "parede mata" e
+"atravessa a parede" (botão na aba Jogar). Controles por swipe, botões na
+tela ou setas/WASD. Maçãs contam para as estatísticas e missões do dia, e
+a espécie escolhida muda os tons da cobra.
 
 ## Online
 
@@ -54,4 +62,4 @@ npm test
 
 Ele cobre morte individual no Infinito, entrada tardia, retorno de quem
 sumiu, sala cheia, migração de anfitrião (saída voluntária e fechamento
-do app), rede ruim, tentativa de teleporte e cores dos times.
+do app), rede ruim, tentativa de teleporte, cores dos times e modo clássico (comer, parede que mata e atravessar).

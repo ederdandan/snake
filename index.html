@@ -728,7 +728,12 @@
                 <div style="font-size:11px; font-weight:900;">Equipe 3v3</div>
                 <div style="font-size:9px; color:var(--text-muted);">Esquadrões</div>
               </button>
+              <button type="button" data-format-btn="classic" class="soft-box opt-card">
+                <div style="font-size:11px; font-weight:900;">📟 Clássico Nokia</div>
+                <div style="font-size:9px; color:var(--text-muted);">Grade 19×19 Solo</div>
+              </button>
             </div>
+            <button type="button" id="btn-classic-wall" class="glass-box" style="margin-top:6px; width:100%; padding:8px; border-radius:12px; font-size:11px; font-weight:900;">📟 Clássico: parede mata (toque para atravessar)</button>
           </div>
 
           <div>
@@ -959,6 +964,14 @@
         </div>
       </div>
 
+      <div id="classic-dpad" class="hidden" style="position:absolute; right:16px; bottom:18px; display:grid; grid-template-columns:52px 52px 52px; grid-template-rows:52px 52px 52px; gap:4px; z-index:6;">
+        <span></span>
+        <button type="button" data-classic-dir="up" class="glass-box" style="border-radius:14px; font-size:20px; font-weight:900;">▲</button>
+        <span></span>
+        <button type="button" data-classic-dir="left" class="glass-box" style="border-radius:14px; font-size:20px; font-weight:900;">◀</button>
+        <button type="button" data-classic-dir="down" class="glass-box" style="border-radius:14px; font-size:20px; font-weight:900;">▼</button>
+        <button type="button" data-classic-dir="right" class="glass-box" style="border-radius:14px; font-size:20px; font-weight:900;">▶</button>
+      </div>
       <button type="button" id="btn-turbo" class="btn-primary">
         <span style="font-size:20px; line-height:1; pointer-events:none;">🔥</span>
         <span class="font-arena" style="font-size:10px; pointer-events:none;">TURBO</span>
@@ -1104,7 +1117,7 @@
       /* -----------------------------------------------------------------------
          1. PWA: SERVICE WORKER (manifest.json + sw.js ao lado do index.html)
          ----------------------------------------------------------------------- */
-      const APP_VERSION = 'v1.3';
+      const APP_VERSION = 'v1.4';
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('sw.js').then((reg) => {
           reg.addEventListener('updatefound', () => {
@@ -1377,6 +1390,18 @@
         }
       }
 
+      const CLASSIC_RECORD_KEY = 'serpente_arena_classic_best_v1';
+      function loadClassicBest() {
+        try { return Math.max(0, Number(localStorage.getItem(CLASSIC_RECORD_KEY)) || 0); }
+        catch (_) { return 0; }
+      }
+      function saveClassicBest(score) {
+        if (score <= state.classicBest) return false;
+        state.classicBest = score;
+        try { localStorage.setItem(CLASSIC_RECORD_KEY, String(score)); } catch (_) {}
+        return true;
+      }
+
       function saveEndlessBest(score) {
         if (score <= state.endlessBest) return false;
         state.endlessBest = score;
@@ -1438,6 +1463,7 @@
             mode: state.mode,
             totalCompetitors: state.totalCompetitors,
             sound: sfx.enabled,
+            classicWallMode: state.classicWallMode,
             settings: state.settings
           }));
         } catch (_) {}
@@ -1589,6 +1615,9 @@
         timeLeft: ROUND_DURATION,
         endlessWave: 1,
         endlessBest: loadEndlessBest(),
+        classic: null,
+        classicBest: loadClassicBest(),
+        classicWallMode: 'die',
         isNewRecord: false,
         generatedChunks: new Set(),
 
@@ -2613,7 +2642,7 @@
         showToast(`${info.name} saiu da sala.`);
       }
 
-      const VALID_MODES = ['endless', 'solo', '2v2', '3v3'];
+      const VALID_MODES = ['endless', 'solo', '2v2', '3v3', 'classic'];
 
       /* ---------- Migração de anfitrião ----------
          A sala tem época e roster conhecidos por todos, e os convidados já
@@ -3440,7 +3469,147 @@
         state.particles.push({ x, y, vx, vy, color, life });
       }
 
+      /* ---------- Modo Clássico Nokia (grade 19×19, solo) ---------- */
+      const CLASSIC_COLS = 19;
+      const CLASSIC_ROWS = 19;
+      function classicPlaceFood(c) {
+        while (true) {
+          const x = Math.floor(Math.random() * CLASSIC_COLS);
+          const y = Math.floor(Math.random() * CLASSIC_ROWS);
+          if (!c.snake.some(seg => seg.x === x && seg.y === y)) {
+            c.food = { x, y };
+            return;
+          }
+        }
+      }
+      function startClassicMatch() {
+        sfx.init();
+        bumpStat('games', 1);
+        trackEvent('partida-classic');
+        resetInputState();
+        state.paused = false;
+        state.snakes = [];
+        state.orbs = [];
+        state.powerups = [];
+        state.classic = {
+          snake: [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }],
+          dir: { x: 1, y: 0 },
+          queue: [],
+          food: { x: 14, y: 9 },
+          apples: 0,
+          acc: 0,
+          alive: true,
+          isRecord: false
+        };
+        classicPlaceFood(state.classic);
+        state.phase = 'playing';
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('modal-gameover').classList.add('hidden');
+        document.getElementById('modal-pause').classList.add('hidden');
+        document.getElementById('respawn-banner').classList.add('hidden');
+        document.getElementById('hud-overlay').classList.remove('hidden');
+        applyHudModeLayout();
+        updateHUD();
+      }
+      function setClassicDir(x, y) {
+        const c = state.classic;
+        if (!c || !c.alive) return;
+        const last = c.queue.length ? c.queue[c.queue.length - 1] : c.dir;
+        if (last.x === -x && last.y === -y) return; // não inverte de uma vez
+        if (last.x === x && last.y === y) return;
+        if (c.queue.length < 3) c.queue.push({ x, y });
+      }
+      function classicTickMs(c) {
+        return Math.max(80, 190 - c.apples * 7);
+      }
+      function finishClassic() {
+        const c = state.classic;
+        c.alive = false;
+        bumpStat('deaths', 1);
+        c.isRecord = saveClassicBest(c.apples);
+        sfx.crash();
+        state.phase = 'gameover';
+        openGameOverModal();
+      }
+      function updateClassic(dt) {
+        const c = state.classic;
+        if (!c || !c.alive) return;
+        c.acc += dt * 1000;
+        const tick = classicTickMs(c);
+        while (c.acc >= tick && c.alive) {
+          c.acc -= tick;
+          if (c.queue.length) c.dir = c.queue.shift();
+          const head = { x: c.snake[0].x + c.dir.x, y: c.snake[0].y + c.dir.y };
+          if (state.classicWallMode === 'wrap') {
+            head.x = (head.x + CLASSIC_COLS) % CLASSIC_COLS;
+            head.y = (head.y + CLASSIC_ROWS) % CLASSIC_ROWS;
+          } else if (head.x < 0 || head.x >= CLASSIC_COLS || head.y < 0 || head.y >= CLASSIC_ROWS) {
+            finishClassic();
+            return;
+          }
+          const eating = head.x === c.food.x && head.y === c.food.y;
+          const body = eating ? c.snake : c.snake.slice(0, -1);
+          if (body.some(seg => seg.x === head.x && seg.y === head.y)) {
+            finishClassic();
+            return;
+          }
+          c.snake.unshift(head);
+          if (eating) {
+            c.apples += 1;
+            bumpStat('orbs', 1);
+            sfx.eat(c.apples % 5 === 0);
+            classicPlaceFood(c);
+          } else {
+            c.snake.pop();
+          }
+        }
+        uiTick += dt;
+        if (uiTick >= 0.2) { uiTick = 0; updateHUD(); }
+      }
+      function renderClassic() {
+        const c = state.classic;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#9bbc0f';
+        ctx.fillRect(0, 0, viewW, viewH);
+        if (!c) return;
+        const board = Math.min(viewW, viewH) * 0.94;
+        const cell = board / CLASSIC_COLS;
+        const ox = (viewW - board) / 2;
+        const oy = (viewH - board) / 2 + 24;
+        // matriz de pixels do LCD
+        ctx.fillStyle = 'rgba(15,56,15,0.10)';
+        for (let gx = 0; gx < CLASSIC_COLS; gx++) {
+          for (let gy = 0; gy < CLASSIC_ROWS; gy++) {
+            ctx.fillRect(ox + gx * cell + cell * 0.42, oy + gy * cell + cell * 0.42, cell * 0.16, cell * 0.16);
+          }
+        }
+        if (state.classicWallMode === 'die') {
+          ctx.strokeStyle = '#0f380f';
+          ctx.lineWidth = Math.max(3, cell * 0.18);
+          ctx.strokeRect(ox, oy, board, board);
+        }
+        // maçã pixelada
+        ctx.fillStyle = '#0f380f';
+        const fx = ox + c.food.x * cell, fy = oy + c.food.y * cell;
+        ctx.fillRect(fx + cell * 0.22, fy + cell * 0.30, cell * 0.56, cell * 0.56);
+        ctx.fillRect(fx + cell * 0.46, fy + cell * 0.08, cell * 0.12, cell * 0.24);
+        // cobra: tons conforme a espécie escolhida
+        for (let i = c.snake.length - 1; i >= 0; i--) {
+          const seg = c.snake[i];
+          let fill = i === 0 ? '#0f380f' : '#306230';
+          if (state.selectedSkin === 'rainbow') fill = `hsl(${(i * 22) % 360}, 70%, 32%)`;
+          else if (state.selectedSkin === 'void') fill = i % 4 === 0 ? '#6d28d9' : '#1e1b2e';
+          else if (state.selectedSkin === 'glacial') fill = i === 0 ? '#155e75' : '#38bdf8';
+          else if (state.selectedSkin === 'axolotl') fill = i === 0 ? '#9d174d' : '#f472b6';
+          else if (state.selectedSkin === 'coral') fill = i % 3 === 0 ? '#111111' : (i % 3 === 1 ? '#f8fafc' : '#dc2626');
+          ctx.fillStyle = fill;
+          const pad = i === 0 ? cell * 0.06 : cell * 0.12;
+          ctx.fillRect(ox + seg.x * cell + pad, oy + seg.y * cell + pad, cell - pad * 2, cell - pad * 2);
+        }
+      }
+
       function startArenaMatch() {
+        if (state.mode === 'classic') { startClassicMatch(); return; }
         sfx.init();
         bumpStat('games', 1);
         trackEvent('partida-' + state.mode);
@@ -3546,6 +3715,17 @@
 
       /* Ajusta HUD conforme o modo (usado pelo anfitrião e pelos convidados) */
       function applyHudModeLayout() {
+        const classic = state.mode === 'classic';
+        document.getElementById('classic-dpad').classList.toggle('hidden', !classic);
+        document.getElementById('btn-turbo').classList.toggle('hidden', classic);
+        document.getElementById('minimap-shell').classList.toggle('hidden', classic);
+        if (classic) {
+          document.getElementById('hud-mode-tag').textContent = '📟 CLÁSSICO NOKIA';
+          document.getElementById('hud-best-box').classList.add('hidden');
+          document.getElementById('hud-coords-row').classList.add('hidden');
+          renderAvatarSlots();
+          return;
+        }
         const infinite = isInfiniteWorld();
         const total = state.snakes.length || getEffectiveCompetitorCount();
         const modeTag = infinite ? '♾️ MAPA INFINITO' : (state.mode === 'solo' ? `SOLO (${total})` : state.mode.toUpperCase());
@@ -4002,6 +4182,8 @@
 
         if (state.phase !== 'playing') return;
 
+        if (state.mode === 'classic') { updateClassic(dt); return; }
+
         const infinite = isInfiniteWorld();
 
         const localSnake = state.snakes[state.localSlot];
@@ -4321,6 +4503,16 @@
           if (Math.floor(stats.playSeconds) % 15 === 0) checkMissions();
         }
         lastHudAt = nowMs;
+        if (state.mode === 'classic') {
+          const c = state.classic;
+          const timerEl = document.getElementById('hud-timer');
+          if (timerEl && c) {
+            timerEl.textContent = `🍎 ${c.apples} · Vel. ${1 + Math.floor(c.apples / 3)} · Rec. ${state.classicBest}`;
+          }
+          const lbEl = document.getElementById('hud-leaderboard');
+          if (lbEl) lbEl.innerHTML = `<div style="font-weight:800;">${state.classicWallMode === 'wrap' ? 'Atravessa a parede' : 'Parede mata'} · arraste ou use as setas</div>`;
+          return;
+        }
         const timerEl = document.getElementById('hud-timer');
         const infinite = isInfiniteWorld();
 
@@ -4448,7 +4640,14 @@
         const row = (label, value, weight = 900) =>
           `<div style="display:flex; justify-content:space-between; gap:10px; font-weight:${weight};"><span>${label}</span><span>${value}</span></div>`;
 
-        if (isInfiniteWorld()) {
+        if (state.mode === 'classic') {
+          const c = state.classic || { apples: 0, isRecord: false };
+          winnerEl.textContent = c.isRecord ? '🎉 Novo Recorde!' : 'Fim de Jogo';
+          rankEl.innerHTML =
+            row('🍎 Maçãs:', `${c.apples}`) +
+            row('🏆 Recorde:', `${state.classicBest}`) +
+            row('Velocidade final:', `Nível ${1 + Math.floor(c.apples / 3)}`, 700);
+        } else if (isInfiniteWorld()) {
           const me = state.snakes[state.localSlot];
           const finalScore = me ? me.score : 100;
           const coords = me ? `X: ${Math.round(me.x / 10)}, Y: ${Math.round(-me.y / 10)}` : 'X: 0, Y: 0';
@@ -4819,6 +5018,10 @@
       }
 
       function renderArena(nowSec, dt) {
+        if (state.mode === 'classic' && (state.phase === 'playing' || state.phase === 'gameover')) {
+          renderClassic();
+          return;
+        }
         const pal = THEMES[state.theme];
         const isNokia = state.theme === 'nokia';
         const isNotebook = state.theme === 'notebook';
@@ -5343,10 +5546,16 @@
         turboBtn.classList.toggle('turbo-btn-active', isBoostInputActive());
       }
 
+      let classicSwipe = null;
       canvas.addEventListener('touchstart', (e) => {
         if (state.phase !== 'playing' || state.paused) return;
         e.preventDefault();
         sfx.init();
+        if (state.mode === 'classic') {
+          const t = e.changedTouches[0];
+          classicSwipe = { x: t.clientX, y: t.clientY };
+          return;
+        }
 
         const now = performance.now();
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -5372,6 +5581,18 @@
       canvas.addEventListener('touchmove', (e) => {
         if (state.phase !== 'playing' || state.paused) return;
         e.preventDefault();
+        if (state.mode === 'classic') {
+          if (!classicSwipe) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - classicSwipe.x;
+          const dy = t.clientY - classicSwipe.y;
+          if (Math.hypot(dx, dy) > 24) {
+            if (Math.abs(dx) > Math.abs(dy)) setClassicDir(dx > 0 ? 1 : -1, 0);
+            else setClassicDir(0, dy > 0 ? 1 : -1);
+            classicSwipe = { x: t.clientX, y: t.clientY };
+          }
+          return;
+        }
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === state.touchJoy.id) {
@@ -5471,6 +5692,12 @@
         if (e.code === 'ArrowUp' || e.code === 'KeyW') state.input.keys.up = true;
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.input.keys.down = true;
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.input.keys.left = true;
+        if (state.mode === 'classic' && state.phase === 'playing') {
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') setClassicDir(0, -1);
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') setClassicDir(0, 1);
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') setClassicDir(-1, 0);
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') setClassicDir(1, 0);
+        }
         if (e.code === 'KeyQ') state.input.keys.turnLeft = true;
         if (e.code === 'KeyE') state.input.keys.turnRight = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') state.input.keys.right = true;
@@ -5538,8 +5765,8 @@
           state.hazardLevel = 'normal';
         } else if (presetKey === 'nokia') {
           applyTheme('nokia');
-          state.mode = 'endless';
-          state.totalCompetitors = 4;
+          state.mode = 'classic';
+          state.totalCompetitors = 2;
           state.botDifficulty = 'medium';
           state.hazardLevel = 'none';
         } else if (presetKey === 'chaos6') {
@@ -5607,16 +5834,24 @@
 
         const modeLabel = state.mode === 'endless'
           ? `♾️ Mapa Infinito (Rec. ${state.endlessBest})`
-          : (state.mode === 'solo'
-            ? `Solo ${state.totalCompetitors}P`
-            : (state.mode === '2v2' ? 'Dupla 2v2' : 'Equipe 3v3'));
+          : (state.mode === 'classic'
+            ? `📟 Clássico Nokia (Rec. ${state.classicBest})`
+            : (state.mode === 'solo'
+              ? `Solo ${state.totalCompetitors}P`
+              : (state.mode === '2v2' ? 'Dupla 2v2' : 'Equipe 3v3')));
         const diffLabel = DIFFICULTY_CFG[state.botDifficulty].label;
         const hazLabel = state.hazardLevel === 'none'
           ? 'Limpa'
           : (state.hazardLevel === 'normal' ? 'Normal' : 'Caótica');
         const summaryEl = document.getElementById('lobby-summary-pill');
-        if (summaryEl) summaryEl.textContent = `${modeLabel} · ${diffLabel} · ${hazLabel}`;
+        if (summaryEl) summaryEl.textContent = state.mode === 'classic'
+          ? `${modeLabel} · ${state.classicWallMode === 'wrap' ? 'Atravessa a parede' : 'Parede mata'}`
+          : `${modeLabel} · ${diffLabel} · ${hazLabel}`;
 
+        const wallBtn = document.getElementById('btn-classic-wall');
+        if (wallBtn) wallBtn.textContent = state.classicWallMode === 'wrap'
+          ? '📟 Clássico: atravessa a parede (toque para parede matar)'
+          : '📟 Clássico: parede mata (toque para atravessar)';
         const activeFormatKey = state.mode === 'solo' ? `solo-${state.totalCompetitors}` : state.mode;
         document.querySelectorAll('[data-format-btn]').forEach(btn => {
           btn.style.borderColor = btn.dataset.formatBtn === activeFormatKey ? 'var(--accent)' : 'var(--panel-border)';
@@ -5670,6 +5905,9 @@
         state.phase = 'lobby';
         state.paused = false;
         resetInputState();
+        document.getElementById('classic-dpad').classList.add('hidden');
+        document.getElementById('btn-turbo').classList.remove('hidden');
+        document.getElementById('minimap-shell').classList.remove('hidden');
         // Limpa a partida anterior para não deixar cobras congeladas no fundo do lobby
         state.snakes = [];
         state.orbs = [];
@@ -5889,9 +6127,11 @@
       async function shareResult() {
         const me = state.snakes[state.localSlot];
         const score = me ? Math.round(me.score) : 100;
-        const text = isInfiniteWorld()
-          ? `🐍 Fiz ${score} de massa na Serpente Arena (recorde: ${state.endlessBest})! Entra na minha sala ${state.roomCode} e tenta passar.`
-          : `🐍 Terminei com ${score} pts na Serpente Arena! Entra na minha sala ${state.roomCode} para a revanche.`;
+        const text = state.mode === 'classic'
+          ? `📟 Fiz ${state.classic ? state.classic.apples : 0} maçãs no Clássico Nokia da Serpente Arena (recorde: ${state.classicBest})! Tenta passar.`
+          : (isInfiniteWorld()
+            ? `🐍 Fiz ${score} de massa na Serpente Arena (recorde: ${state.endlessBest})! Entra na minha sala ${state.roomCode} e tenta passar.`
+            : `🐍 Terminei com ${score} pts na Serpente Arena! Entra na minha sala ${state.roomCode} para a revanche.`);
         const url = getShareUrl();
         if (navigator.share) {
           try { await navigator.share({ title: 'Serpente Arena', text, url }); return; }
@@ -5940,6 +6180,12 @@
         const target = e.target.closest('button');
         if (!target) return;
 
+        if (target.dataset.classicDir) {
+          const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+          const d = dirs[target.dataset.classicDir];
+          if (d) setClassicDir(d[0], d[1]);
+          return;
+        }
         if (target.dataset.avatarPreset) {
           profileDraft.avatar = sanitizeAvatar({ type: 'emoji', value: target.dataset.avatarPreset });
           renderProfileDraft();
@@ -5972,6 +6218,9 @@
           if (val === 'endless') {
             state.mode = 'endless';
             state.totalCompetitors = 6;
+          } else if (val === 'classic') {
+            state.mode = 'classic';
+            state.totalCompetitors = 2;
           } else if (val.startsWith('solo-')) {
             state.mode = 'solo';
             state.totalCompetitors = Number(val.split('-')[1]);
@@ -6115,6 +6364,11 @@
             state.settings.reducedMotion = !state.settings.reducedMotion;
             applySettings(); savePrefs();
             break;
+          case 'btn-classic-wall':
+            state.classicWallMode = state.classicWallMode === 'wrap' ? 'die' : 'wrap';
+            refreshLobbyUI();
+            savePrefs();
+            break;
           case 'btn-ready':
             state.ready = !state.ready;
             renderRoster();
@@ -6123,6 +6377,10 @@
             break;
           case 'btn-start-arena':
           case 'btn-play-again':
+            if (state.mode === 'classic' && (hasRemotePeers() || (!state.isHost && state.hostConnected))) {
+              showToast('📟 O Clássico é solo. Saia da sala ou escolha outro formato para jogar com amigos.');
+              break;
+            }
             if (!state.isHost) {
               if (state.hostConnected) {
                 showToast('Aguarde: só o anfitrião inicia a partida.');
@@ -6184,6 +6442,9 @@
         state.totalCompetitors = [2, 4, 6].includes(prefs.totalCompetitors) ? prefs.totalCompetitors : 6;
       }
       if (typeof prefs.sound === 'boolean') sfx.enabled = prefs.sound;
+      if (prefs.classicWallMode === 'wrap' || prefs.classicWallMode === 'die') {
+        state.classicWallMode = prefs.classicWallMode;
+      }
       if (prefs.settings && typeof prefs.settings === 'object') {
         const st = prefs.settings;
         state.settings.deadzone = Math.max(4, Math.min(28, Number(st.deadzone) || 10));
