@@ -81,7 +81,7 @@
 </script>
 <!-- gc-bridge:end -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060918" id="meta-theme-color" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -401,7 +401,7 @@
     }
 
     .section-lbl {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -424,6 +424,10 @@
       transition: transform 0.08s ease, border-color 0.12s ease;
     }
     .opt-card:active { transform: scale(0.95); }
+    body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
 
     .lobby-footer {
       padding: 10px 14px;
@@ -672,6 +676,10 @@
         <!-- ABA 1: 🎮 JOGAR -->
         <section id="tab-panel-play" style="display:flex; flex-direction:column; gap:11px;">
           <div>
+            <span class="section-lbl">Suas Estatísticas &amp; Missões do Dia</span>
+            <div id="stats-panel" class="soft-box" style="padding:10px 12px; font-size:11px; font-weight:700;"></div>
+          </div>
+          <div>
             <span class="section-lbl">Atalhos de 1 Toque</span>
             <div class="grid-4">
               <button type="button" data-preset="endless" class="soft-box opt-card">
@@ -764,43 +772,62 @@
             <div class="grid-7">
               <button type="button" data-theme-btn="cyber" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">⚡</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Cyber</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Cyber</div>
               </button>
               <button type="button" data-theme-btn="nokia" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">📟</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Nokia</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Nokia</div>
               </button>
               <button type="button" data-theme-btn="notebook" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">📝</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Caderno</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Caderno</div>
               </button>
               <button type="button" data-theme-btn="abyss" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">🌌</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Abismo</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Abismo</div>
               </button>
               <button type="button" data-theme-btn="jungle" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">🌿</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Selva</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Selva</div>
               </button>
               <button type="button" data-theme-btn="magma" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">🌋</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Vulcão</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Vulcão</div>
               </button>
               <button type="button" data-theme-btn="retro" class="soft-box opt-card">
                 <div style="font-size:15px; line-height:1;">👾</div>
-                <div style="font-size:9px; font-weight:900; margin-top:4px;">Retrô</div>
+                <div style="font-size:10px; font-weight:900; margin-top:4px;">Retrô</div>
               </button>
             </div>
           </div>
 
           <div>
-            <span class="section-lbl">Espécie da Serpente (5 Formas)</span>
-            <div id="skin-selector-grid" class="grid-5"></div>
+            <span class="section-lbl">Espécie da Serpente</span>
+            <div id="skin-selector-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>
           </div>
 
           <div>
             <span class="section-lbl">Cor Principal</span>
             <div id="color-swatch-row" class="soft-box" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;"></div>
+          </div>
+
+          <div>
+            <span class="section-lbl">Ajustes</span>
+            <div class="soft-box" style="padding:11px 12px; display:flex; flex-direction:column; gap:10px; font-size:12px; font-weight:800;">
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span>Zona morta do joystick</span>
+                <input id="set-deadzone" type="range" min="4" max="28" step="1" value="10" style="flex:1; max-width:150px;" />
+              </label>
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span>Volume dos sons</span>
+                <input id="set-volume" type="range" min="0" max="100" step="5" value="100" style="flex:1; max-width:150px;" />
+              </label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="btn-set-turbo-side" class="glass-box" style="flex:1; padding:9px; border-radius:12px; font-size:11px; font-weight:900;">Turbo à direita ➡️</button>
+                <button type="button" id="btn-set-motion" class="glass-box" style="flex:1; padding:9px; border-radius:12px; font-size:11px; font-weight:900;">Movimento reduzido: desligado</button>
+              </div>
+              <div style="font-size:10px; color:var(--text-muted); font-weight:600;">Teclado: WASD/setas guiam, Q/E giram, Espaço é turbo. Controle (gamepad) também funciona: analógico guia, botão de baixo ou gatilho é turbo.</div>
+            </div>
           </div>
         </section>
 
@@ -841,6 +868,13 @@
             </div>
           </div>
 
+          <div class="soft-box" style="padding:11px 12px;">
+            <span class="section-lbl" style="margin:0;">Jogadores na sala</span>
+            <div id="room-roster" style="font-size:12px;"></div>
+            <button type="button" id="btn-ready" class="glass-box" style="margin-top:8px; width:100%; padding:9px; border-radius:12px; font-size:12px; font-weight:900;">Estou pronto</button>
+            <div style="font-size:10px; color:var(--text-muted); margin-top:6px;">Formato, dificuldade e perigos são escolhidos pelo anfitrião. Se ele sair, o próximo assume a sala e a partida continua.</div>
+          </div>
+
           <div class="soft-box" style="padding:11px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <span style="font-size:12px; font-weight:800;">Entrar por código:</span>
             <div style="display:flex; gap:6px;">
@@ -857,6 +891,10 @@
           <span>▶</span>
           <span>JOGAR AGORA</span>
         </button>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:7px;">
+          <span id="app-version" style="font-size:10px; color:var(--text-muted); font-weight:700;">Serpente Arena</span>
+          <button type="button" id="btn-install-app" class="hidden" style="font-size:11px; font-weight:900; color:var(--accent); text-decoration:underline;">📲 Instalar o jogo</button>
+        </div>
       </div>
     </main>
 
@@ -946,6 +984,7 @@
           <div style="font-weight:900; color:var(--accent); margin-bottom:3px;">♾️ Mundo Infinito Sem Bordas:</div>
           <div>• <strong>Sem Paredes Externas:</strong> Navegue livremente em qualquer direção (<code>X, Y</code> ilimitados). Novos setores, orbes, itens especiais e rivais surgem conforme você explora!</div>
           <div>• <strong>Radar Circular:</strong> No topo direito, mostra rivais e itens próximos ao redor da sua cabeça.</div>
+          <div>• <strong>Sem fim e sem derrubar ninguém:</strong> Morreu, renasce com escudo e massa inicial — anfitrião, convidado ou solo. A partida só acaba para você quando você sair pelo menu de pausa; os demais seguem jogando.</div>
         </div>
 
         <div class="soft-box" style="padding:10px 12px;">
@@ -989,6 +1028,7 @@
         <button type="button" id="btn-play-again" class="btn-primary" style="flex:1; padding:12px; font-size:12px; text-transform:uppercase;">Jogar Novamente</button>
         <button type="button" id="btn-back-lobby" class="soft-box" style="padding:12px 16px; font-size:12px; font-weight:900;">Lobby</button>
       </div>
+      <button type="button" id="btn-share-result" class="glass-box" style="padding:10px; border-radius:12px; font-size:12px; font-weight:900;">📤 Compartilhar resultado</button>
     </div>
   </div>
 
@@ -1047,6 +1087,7 @@
       </div>
 
       <button type="button" id="btn-save-profile" class="btn-primary" style="width:100%; padding:13px; font-size:13px; text-transform:uppercase;">Salvar Perfil</button>
+      <button type="button" id="btn-profile-skip" class="hidden" style="width:100%; padding:10px; font-size:12px; font-weight:900; color:var(--accent); text-decoration:underline;">Jogar como visitante, sem cadastro</button>
       <p style="margin:0; font-size:10px; color:var(--text-muted); text-align:center;">Seu perfil e sua foto ficam salvos só neste aparelho.</p>
     </div>
   </div>
@@ -1063,9 +1104,35 @@
       /* -----------------------------------------------------------------------
          1. PWA: SERVICE WORKER (manifest.json + sw.js ao lado do index.html)
          ----------------------------------------------------------------------- */
+      const APP_VERSION = 'v1.3';
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                showToast('✨ Nova versão do jogo disponível! Feche e abra de novo para atualizar.');
+              }
+            });
+          });
+        }).catch(() => {});
       }
+      /* Eventos anônimos de uso (GoatCounter, sem cookies nem dados pessoais) */
+      function trackEvent(path) {
+        try {
+          if (window.goatcounter && window.goatcounter.count) {
+            window.goatcounter.count({ path, event: true });
+          }
+        } catch (_) {}
+      }
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('btn-install-app');
+        if (btn) btn.classList.remove('hidden');
+      });
 
       /* Escapa texto antes de inserir via innerHTML (nomes vêm da rede) */
       function escapeHTML(value) {
@@ -1085,6 +1152,7 @@
       class ArenaAudio {
         constructor() {
           this.enabled = true;
+          this.volume = 1;
           this.ctx = null;
         }
         init() {
@@ -1110,7 +1178,7 @@
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
             if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-            gain.gain.setValueAtTime(vol, now);
+            gain.gain.setValueAtTime(vol * this.volume, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -1189,7 +1257,9 @@
         { id: 'dragon', name: 'Dragão Imperial', icon: '🐉' },
         { id: 'axolotl', name: 'Axolote Estelar', icon: '🌸' },
         { id: 'coral', name: 'Cobra Coral', icon: '🐍' },
-        { id: 'glacial', name: 'Espectro Glacial', icon: '❄️' }
+        { id: 'glacial', name: 'Espectro Glacial', icon: '❄️' },
+        { id: 'rainbow', name: 'Arco-Íris Vivo', icon: '🌈', unlock: 'Complete 3 missões do dia' },
+        { id: 'void', name: 'Vazio Cósmico', icon: '🌌', unlock: 'Alcance 800 de massa no Infinito' }
       ];
 
       const SNAKE_COLORS = [
@@ -1296,7 +1366,7 @@
       const ROUND_DURATION = 120;
       const MAX_ORBS = 150;
       const MAX_PARTICLES = 55;
-      const MAX_VISUAL_SEGMENTS = 95;
+      const MAX_VISUAL_SEGMENTS = 150;
       const ENDLESS_RECORD_KEY = 'serpente_arena_endless_best_v4';
 
       function loadEndlessBest() {
@@ -1367,9 +1437,115 @@
             hazardLevel: state.hazardLevel,
             mode: state.mode,
             totalCompetitors: state.totalCompetitors,
-            sound: sfx.enabled
+            sound: sfx.enabled,
+            settings: state.settings
           }));
         } catch (_) {}
+      }
+
+      /* Estatísticas locais, missões do dia e desbloqueios (só neste aparelho) */
+      const STATS_KEY = 'serpente_arena_stats_v1';
+      const MISSION_POOL = [
+        { id: 'orbs40', metric: 'orbs', target: 40, label: 'Coma 40 orbes hoje' },
+        { id: 'kills3', metric: 'kills', target: 3, label: 'Cerque 3 rivais hoje' },
+        { id: 'mass400', metric: 'bestMass', target: 400, label: 'Alcance 400 de massa' },
+        { id: 'games3', metric: 'games', target: 3, label: 'Jogue 3 partidas hoje' },
+        { id: 'play300', metric: 'playSeconds', target: 300, label: 'Jogue por 5 minutos hoje' },
+        { id: 'win1', metric: 'wins', target: 1, label: 'Vença 1 rodada de arena' }
+      ];
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+      function loadStats() {
+        let st = {};
+        try { st = JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; } catch (_) {}
+        const base = {
+          games: 0, deaths: 0, kills: 0, orbs: 0, bestMass: 100,
+          playSeconds: 0, wins: 0, missionsDoneTotal: 0,
+          day: todayKey(), today: {}
+        };
+        const out = Object.assign(base, st);
+        if (out.day !== todayKey()) { out.day = todayKey(); out.today = {}; }
+        if (!out.today || typeof out.today !== 'object') out.today = {};
+        return out;
+      }
+      const stats = loadStats();
+      function saveStats() {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
+      }
+      function todaysMissions() {
+        // 3 missões do dia, iguais o dia todo, mudam amanhã
+        let seed = 0;
+        for (const ch of todayKey()) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+        const pool = [...MISSION_POOL];
+        const picked = [];
+        while (picked.length < 3 && pool.length) {
+          seed = (seed * 1103515245 + 12345) >>> 0;
+          picked.push(pool.splice(seed % pool.length, 1)[0]);
+        }
+        return picked;
+      }
+      function missionProgress(m) {
+        return Math.min(m.target, Math.floor(stats.today[m.metric] || 0));
+      }
+      function checkMissions() {
+        for (const m of todaysMissions()) {
+          const key = 'done_' + m.id;
+          if (!stats.today[key] && missionProgress(m) >= m.target) {
+            stats.today[key] = true;
+            stats.missionsDoneTotal += 1;
+            showToast(`🏅 Missão cumprida: ${m.label}!`);
+            if (stats.missionsDoneTotal === 3) {
+              showToast('🌈 Nova espécie desbloqueada: Arco-Íris Vivo!');
+              buildCustomizationSelectors();
+            }
+          }
+        }
+        // Grava no máximo a cada 5s (orbe comido não vira escrita em disco)
+        const nowMs = performance.now();
+        if (nowMs - (checkMissions.lastSave || 0) > 5000) {
+          checkMissions.lastSave = nowMs;
+          saveStats();
+        }
+        const lobby = document.getElementById('lobby-screen');
+        if (lobby && !lobby.classList.contains('hidden')) renderStatsPanel();
+      }
+      function bumpStat(metric, amount) {
+        stats[metric] = (stats[metric] || 0) + amount;
+        stats.today[metric] = (stats.today[metric] || 0) + amount;
+        checkMissions();
+      }
+      function noteMass(score) {
+        const value = Math.floor(score || 0);
+        if (value > stats.bestMass) stats.bestMass = value;
+        if (value > (stats.today.bestMass || 0)) {
+          stats.today.bestMass = value;
+          checkMissions();
+        }
+      }
+      function skinUnlocked(skin) {
+        if (!skin || !skin.unlock) return true;
+        if (skin.id === 'rainbow') return stats.missionsDoneTotal >= 3;
+        if (skin.id === 'void') return stats.bestMass >= 800 || state.endlessBest >= 800;
+        return true;
+      }
+      function renderStatsPanel() {
+        const el = document.getElementById('stats-panel');
+        if (!el) return;
+        const mins = Math.floor(stats.playSeconds / 60);
+        const missions = todaysMissions().map(m => {
+          const done = !!stats.today['done_' + m.id];
+          return `<div style="display:flex;justify-content:space-between;gap:8px;${done ? 'opacity:0.65;' : ''}">` +
+            `<span>${done ? '✅' : '🎯'} ${m.label}</span><span>${missionProgress(m)}/${m.target}</span></div>`;
+        }).join('');
+        el.innerHTML =
+          `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;">` +
+          `<span>🎮 ${stats.games} partidas</span><span>💥 ${stats.kills} abates</span>` +
+          `<span>☠️ ${stats.deaths} mortes</span><span>🔮 ${stats.orbs} orbes</span>` +
+          `<span>🏆 maior massa ${Math.max(stats.bestMass, state.endlessBest)}</span>` +
+          `<span>⏱️ ${mins} min jogados</span></div>` +
+          `<div style="margin-top:8px;display:flex;flex-direction:column;gap:3px;">${missions}</div>`;
       }
 
       function avatarMarkup(avatar, size) {
@@ -1383,6 +1559,7 @@
 
       const state = {
         activeLobbyTab: 'play',
+        settings: { deadzone: 10, turboSide: 'right', reducedMotion: false, volume: 1 },
         theme: 'cyber',
         selectedSkin: 'viper',
         selectedColor: '#22d3ee',
@@ -1398,6 +1575,13 @@
         lastHostMsgAt: 0,
         localSlot: 0,
         remotePeers: {},
+        // Migração de anfitrião: época da sala, quem manda agora e a lista
+        // de jogadores (roster) que todo mundo conhece para eleger o sucessor
+        hostEpoch: 0,
+        hostSenderId: null,
+        roster: [],
+        ready: false,
+        migration: null,
 
         phase: 'lobby',
         paused: false,
@@ -1423,8 +1607,8 @@
         input: {
           targetAngle: null,
           // Turbo combina várias fontes: soltar uma não desliga as outras
-          boost: { tap: false, extraFinger: false, button: false, key: false, mouse: false },
-          keys: { up: false, down: false, left: false, right: false }
+          boost: { tap: false, extraFinger: false, button: false, key: false, mouse: false, gamepad: false },
+          keys: { up: false, down: false, left: false, right: false, turnLeft: false, turnRight: false }
         },
         touchJoy: {
           id: null,
@@ -1439,14 +1623,14 @@
 
       function isBoostInputActive() {
         const b = state.input.boost;
-        return b.tap || b.extraFinger || b.button || b.key || b.mouse;
+        return b.tap || b.extraFinger || b.button || b.key || b.mouse || b.gamepad;
       }
 
       function resetInputState() {
         const b = state.input.boost;
-        b.tap = b.extraFinger = b.button = b.key = b.mouse = false;
+        b.tap = b.extraFinger = b.button = b.key = b.mouse = b.gamepad = false;
         const k = state.input.keys;
-        k.up = k.down = k.left = k.right = false;
+        k.up = k.down = k.left = k.right = k.turnLeft = k.turnRight = false;
         state.input.targetAngle = null;
         state.touchJoy.id = null;
         state.touchJoy.extraTouches.clear();
@@ -1456,6 +1640,7 @@
 
       let bc = null;
       let peer = null;
+      let aliasPeer = null; // id do código da sala quando o anfitrião assumiu por migração
       let peerConns = [];
       let peerScriptRequested = false;
       const tabId = 'snk_' + Math.random().toString(36).slice(2, 8);
@@ -1465,7 +1650,7 @@
          - canal rápido (não confiável, sem ordem): snapshots e comandos; pacote velho é descartado
          - convidado prevê a própria cobra; as outras são interpoladas um pouco no passado
          - anfitrião compensa o atraso do convidado ao julgar colisões */
-      const NET_PROTO = 2;
+      const NET_PROTO = 3;
       const NET = {
         SNAP_INTERVAL: 1 / 30,   // snapshots por segundo (anfitrião → convidados)
         DELTA_INTERVAL: 0.05,    // eventos do mundo (orbes/itens/obstáculos)
@@ -1498,6 +1683,31 @@
 
       function isInfiniteWorld() {
         return state.mode === 'endless';
+      }
+
+      /* Jogadores humanos vivos (anfitrião + convidados). O mundo infinito é
+         gerado ao redor de cada um: ninguém depende da posição do anfitrião. */
+      function humanSnakes() {
+        return state.snakes.filter(sn => !sn.isBot);
+      }
+      function randomHumanSnake() {
+        const humans = humanSnakes();
+        if (!humans.length) return state.snakes[state.localSlot] || null;
+        return humans[Math.floor(Math.random() * humans.length)];
+      }
+      function nearestHumanSnake(x, y) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const h of humanSnakes()) {
+          if (!h.alive) continue;
+          const d = Math.hypot(h.x - x, h.y - y);
+          if (d < bestDist) { bestDist = d; best = h; }
+        }
+        return best || state.snakes[state.localSlot] || null;
+      }
+      /* Onda é progresso individual: deriva da própria massa, nunca da do anfitrião */
+      function waveForScore(score) {
+        return Math.max(1, 1 + Math.floor(((Number(score) || 100) - 100) / 250));
       }
 
       /* -----------------------------------------------------------------------
@@ -1551,6 +1761,7 @@
       let peerKey = '';
       let joinTimeoutId = null;
 
+      let joinRetryUntil = 0;
       function setupPeerInstance(code, joining) {
         if (typeof window.Peer === 'undefined') return;
         const key = `${code}|${joining ? 'join' : 'host'}`;
@@ -1558,6 +1769,7 @@
         if (peer && !peer.destroyed && peerKey === key) return;
         try {
           if (peer) { try { peer.destroy(); } catch (_) {} }
+          if (aliasPeer) { try { aliasPeer.destroy(); } catch (_) {} aliasPeer = null; }
           peer = null;
           peerConns = [];
           peerKey = key;
@@ -1566,9 +1778,7 @@
           peer.on('open', () => {
             if (joining) attachConn(peer.connect(`serpente-arena-${code}`, { reliable: true, serialization: 'json' }));
           });
-          peer.on('connection', (conn) => {
-            if (!joining) attachConn(conn);
-          });
+          peer.on('connection', (conn) => attachConn(conn));
           peer.on('error', (err) => {
             const type = err && err.type;
             if (!joining && type === 'unavailable-id') {
@@ -1577,10 +1787,47 @@
               ensurePeerJSLoaded();
               showToast('Código de sala em uso. Geramos um novo.');
             } else if (joining && type === 'peer-unavailable' && !state.hostConnected) {
-              fallbackToOwnRoom(`Sala ${code} não encontrada. Criamos uma sala nova para você.`);
+              // A sala pode estar migrando de anfitrião: tenta de novo por
+              // alguns segundos antes de desistir e criar sala própria.
+              if (performance.now() < joinRetryUntil && peer && !peer.destroyed) {
+                setTimeout(() => {
+                  if (!state.isHost && !state.hostConnected && peer && !peer.destroyed) {
+                    attachConn(peer.connect(`serpente-arena-${code}`, { reliable: true, serialization: 'json' }));
+                  }
+                }, 1200);
+              } else {
+                fallbackToOwnRoom(`Sala ${code} não encontrada. Criamos uma sala nova para você.`);
+              }
             }
           });
         } catch (_) {}
+      }
+
+      /* Quem assume por migração também pega o id do código da sala, para
+         quem entrar depois pelo link/QR cair direto no novo anfitrião.
+         Se o anfitrião antigo ainda não soltou o id, tenta de novo. */
+      let aliasRetryUntil = 0;
+      function claimRoomCodeAlias() {
+        if (typeof window.Peer === 'undefined' || !state.isHost) return;
+        if (peer && peer.id === `serpente-arena-${state.roomCode}`) return; // já é o dono do código
+        if (aliasPeer && !aliasPeer.destroyed) return;
+        aliasRetryUntil = performance.now() + 20000;
+        const attempt = () => {
+          if (!state.isHost || (aliasPeer && !aliasPeer.destroyed)) return;
+          try {
+            const ap = new window.Peer(`serpente-arena-${state.roomCode}`, { debug: 0 });
+            ap.on('open', () => { aliasPeer = ap; });
+            ap.on('connection', (conn) => attachConn(conn));
+            ap.on('error', (err) => {
+              try { ap.destroy(); } catch (_) {}
+              if (aliasPeer === ap) aliasPeer = null;
+              if (err && err.type === 'unavailable-id' && performance.now() < aliasRetryUntil) {
+                setTimeout(attempt, 1500);
+              }
+            });
+          } catch (_) {}
+        };
+        attempt();
       }
 
       function ensurePeerJSLoaded() {
@@ -1605,6 +1852,7 @@
       function initRoomNetwork(code, joining = false) {
         if (bc) { try { bc.close(); } catch (_) {} bc = null; }
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+        if (aliasPeer) { try { aliasPeer.destroy(); } catch (_) {} aliasPeer = null; }
         peerConns = [];
         peerKey = '';
         clearTimeout(joinTimeoutId);
@@ -1615,6 +1863,12 @@
         state.lastHostMsgAt = 0;
         state.remotePeers = {};
         state.localSlot = joining ? 1 : 0;
+        state.hostEpoch = 0;
+        state.hostSenderId = joining ? null : tabId;
+        state.roster = [];
+        state.ready = false;
+        state.migration = null;
+        state.leavingRoom = false;
 
         document.getElementById('lobby-room-code').textContent = state.roomCode;
         const qrPanel = document.getElementById('qr-panel');
@@ -1638,16 +1892,18 @@
         }
 
         if (joining) {
+          joinRetryUntil = performance.now() + 14000;
           ensurePeerJSLoaded();
-          sendNet({ type: 'HELLO_PEER', proto: NET_PROTO, name: state.playerName, skin: state.selectedSkin, color: state.selectedColor });
+          sendNet(helloPayload());
           showToast(`Procurando a sala ${state.roomCode}…`);
           const joinCode = state.roomCode;
           joinTimeoutId = setTimeout(() => {
             if (!state.isHost && !state.hostConnected && state.roomCode === joinCode) {
               fallbackToOwnRoom(`Sala ${joinCode} não encontrada. Criamos uma sala nova para você.`);
             }
-          }, 9000);
+          }, 15000);
         }
+        renderRoster();
       }
 
       function fallbackToOwnRoom(message) {
@@ -1658,11 +1914,16 @@
 
       function attachConn(conn) {
         if (!conn) return;
+        if (conn.peer && peerConns.some(c => c.peer === conn.peer && c !== conn)) {
+          try { conn.close(); } catch (_) {}
+          return;
+        }
         peerConns.push(conn);
         conn.on('open', () => {
           setupFastChannel(conn);
           if (!state.isHost) {
-            sendNet({ type: 'HELLO_PEER', proto: NET_PROTO, name: state.playerName, skin: state.selectedSkin, color: state.selectedColor });
+            // HELLO vai para a sala toda; só o anfitrião responde com ASSIGN
+            sendNet(helloPayload());
           }
         });
         conn.on('data', (d) => handleNetMessage(d));
@@ -1727,6 +1988,97 @@
         return Object.keys(state.remotePeers).length > 0;
       }
 
+      /* Configuração da sala que o anfitrião impõe (tema/skin/cor são pessoais) */
+      function roomConfig() {
+        return {
+          mode: state.mode, totalCompetitors: state.totalCompetitors,
+          botDifficulty: state.botDifficulty, hazardLevel: state.hazardLevel
+        };
+      }
+      function applyRoomConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (VALID_MODES.includes(cfg.mode)) state.mode = cfg.mode;
+        state.totalCompetitors = Math.max(2, Math.min(6, Number(cfg.totalCompetitors) || 6));
+        if (DIFFICULTY_CFG[cfg.botDifficulty]) state.botDifficulty = cfg.botDifficulty;
+        if (['none', 'normal', 'chaos'].includes(cfg.hazardLevel)) state.hazardLevel = cfg.hazardLevel;
+      }
+      function myAvatarEmoji() {
+        // Foto fica só no aparelho (como promete a tela de perfil):
+        // para a sala vai só o ícone, se for o avatar escolhido.
+        const av = state.profile && state.profile.avatar;
+        return av && av.type === 'emoji' && AVATAR_PRESETS.includes(av.value) ? av.value : null;
+      }
+      function helloPayload(extra) {
+        return Object.assign({
+          type: 'HELLO_PEER', proto: NET_PROTO, name: state.playerName,
+          skin: state.selectedSkin, color: state.selectedColor,
+          avatar: myAvatarEmoji(), peerId: peer && peer.id ? peer.id : null,
+          ready: !!state.ready, resumeSlot: state.localSlot
+        }, extra || {});
+      }
+      /* Lista oficial de jogadores, montada pelo anfitrião e conhecida por todos */
+      function buildRoster() {
+        const list = [{
+          sender: tabId, slot: state.localSlot, name: state.playerName,
+          skin: state.selectedSkin, color: state.selectedColor,
+          avatar: myAvatarEmoji(), peerId: peer && peer.id ? peer.id : null,
+          ready: !!state.ready, host: true
+        }];
+        Object.entries(state.remotePeers).forEach(([sender, rp]) => {
+          list.push({
+            sender, slot: rp.slot, name: rp.name, skin: rp.skin, color: rp.color,
+            avatar: rp.avatar || null, peerId: rp.peerId || null,
+            ready: !!rp.ready, host: false
+          });
+        });
+        return list.sort((a, b) => a.slot - b.slot);
+      }
+      function broadcastRoster() {
+        if (!state.isHost) return;
+        state.roster = buildRoster();
+        sendNet({
+          type: 'ROSTER', epoch: state.hostEpoch, hostSender: tabId,
+          roster: state.roster, config: roomConfig()
+        });
+        renderRoster();
+      }
+      function renderRoster() {
+        const el = document.getElementById('room-roster');
+        if (!el) return;
+        const list = state.isHost ? buildRoster() : (state.roster || []);
+        if (!list.length) { el.innerHTML = ''; return; }
+        el.innerHTML = list.map(pl => {
+          const me = pl.sender === tabId;
+          const tag = pl.host ? '👑 anfitrião' : (pl.ready ? '✅ pronto' : '⏳ aguardando');
+          const av = pl.avatar ? escapeHTML(pl.avatar) + ' ' : '';
+          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 2px;${me ? 'font-weight:900;' : ''}">` +
+            `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${av}${escapeHTML(pl.name)}${me ? ' (você)' : ''}</span>` +
+            `<span style="font-size:10px;color:var(--text-muted);flex-shrink:0;">${tag}</span></div>`;
+        }).join('');
+        const readyBtn = document.getElementById('btn-ready');
+        if (readyBtn) readyBtn.textContent = state.ready ? '✅ Pronto! (toque para desfazer)' : 'Estou pronto';
+      }
+      /* Malha: convidados também se conectam entre si. Se o anfitrião cair,
+         o sucessor já está ligado em todo mundo e assume sem reconectar.
+         Quem inicia a conexão é o slot menor, para não duplicar. */
+      function ensureMeshConnections() {
+        if (typeof window.Peer === 'undefined' || !peer || peer.destroyed) return;
+        for (const pl of state.roster || []) {
+          if (!pl.peerId || pl.sender === tabId) continue;
+          if (pl.slot > state.localSlot) continue; // slot maior espera o menor chamar
+          if (peerConns.some(c => c.peer === pl.peerId)) continue;
+          try { attachConn(peer.connect(pl.peerId, { reliable: true, serialization: 'json' })); } catch (_) {}
+        }
+      }
+      function applyRoster(msg) {
+        if (Array.isArray(msg.roster)) {
+          state.roster = msg.roster.filter(pl => pl && typeof pl.sender === 'string').slice(0, 6);
+        }
+        applyRoomConfig(msg.config);
+        renderRoster();
+        ensureMeshConnections();
+      }
+
       /* ---------- Empacotamento compacto do estado ---------- */
       const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
       const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
@@ -1739,7 +2091,7 @@
         return [
           s.id, flags, r1(s.x), r1(s.y), r3(s.angle), r1(s.length), Math.round(s.score),
           r2(s.shieldTimer), r2(s.magnetTimer), r2(s.overdriveTimer), r2(s.ghostTimer), r2(s.frozenTimer),
-          r2(s.respawnTimer), s.epoch || 0
+          r2(s.respawnTimer), s.epoch || 0, r2(s.freezeAuraTimer || 0)
         ];
       }
 
@@ -1771,7 +2123,7 @@
           t: Math.round(performance.now()),
           ph: state.phase,
           tl: r1(state.timeLeft),
-          w: state.endlessWave,
+          epoch: state.hostEpoch,
           s: state.snakes.map(packSnakeDyn)
         };
       }
@@ -1785,8 +2137,10 @@
           mode: state.mode,
           tc: state.totalCompetitors,
           tl: r1(state.timeLeft),
-          w: state.endlessWave,
-          sn: state.snakes.map(s => ({ n: s.name, tm: s.team, c: s.color, sk: s.skin, d: packSnakeDyn(s) })),
+          epoch: state.hostEpoch,
+          config: roomConfig(),
+          roster: buildRoster(),
+          sn: state.snakes.map(s => ({ n: s.name, tm: s.team, c: s.color, sk: s.skin, av: s.avatar || null, d: packSnakeDyn(s) })),
           o: state.orbs.map(packOrb),
           pw: packPowerups(),
           hz: packHazards()
@@ -1903,6 +2257,7 @@
         s.ghostTimer = d[10];
         s.frozenTimer = d[11];
         s.respawnTimer = d[12];
+        s.freezeAuraTimer = d[14] || 0;
         const epoch = d[13];
 
         if (isLocallyPredicted(s)) {
@@ -1949,6 +2304,7 @@
         const prevPhase = state.phase;
         state.phase = ph;
         if (ph === 'playing' && prevPhase !== 'playing') {
+          bumpStat('games', 1);
           resetInputState();
           document.getElementById('lobby-screen').classList.add('hidden');
           document.getElementById('modal-gameover').classList.add('hidden');
@@ -1968,7 +2324,6 @@
         if (VALID_MODES.includes(msg.mode)) state.mode = msg.mode;
         state.totalCompetitors = Math.max(2, Math.min(6, Number(msg.tc) || 6));
         state.timeLeft = Number(msg.tl) || 0;
-        state.endlessWave = Number(msg.w) || 1;
         if (newMatch) {
           net.snapBuf = {};
           net.clockOffset = null;
@@ -1986,6 +2341,7 @@
           let s = state.snakes[idx];
           if (!s) s = createSnakeEntity(idx, String(st.n || '').slice(0, 24), st.tm || null, !!(d[1] & 4), safeColor(st.c, '#22d3ee'), skin);
           s.name = String(st.n || '').slice(0, 24);
+          s.avatar = AVATAR_PRESETS.includes(st.av) ? st.av : null;
           s.team = st.tm || null;
           s.color = safeColor(st.c, s.color);
           s.skin = skin;
@@ -2035,7 +2391,6 @@
         else net.clockOffset += (sample - net.clockOffset) * 0.02;
 
         state.timeLeft = Number(msg.tl) || 0;
-        state.endlessWave = Number(msg.w) || 1;
         msg.s.forEach((d) => {
           if (!Array.isArray(d)) return;
           const s = state.snakes[d[0]];
@@ -2127,8 +2482,16 @@
         }
       }
 
+      let lastRehelloAt = 0;
       function guestNetworkStep(dt, nowSec) {
         if (!state.hostConnected) return;
+        // Minha cobra virou bot no anfitrião (sumi por um tempo): me
+        // reapresento para reassumir, em vez de ficar assistindo ao bot.
+        const mySnake = state.snakes[state.localSlot];
+        if (mySnake && mySnake.isBot && performance.now() - lastRehelloAt > 2000) {
+          lastRehelloAt = performance.now();
+          sendNet(helloPayload({ resume: true }));
+        }
         const now = performance.now();
 
         // Lasers no relógio do anfitrião
@@ -2163,7 +2526,10 @@
         const banner = document.getElementById('respawn-banner');
         if (me && !me.isBot && !me.alive && state.phase === 'playing') {
           if (banner.classList.contains('hidden')) {
-            document.getElementById('respawn-reason').textContent = 'Você foi eliminado!';
+            // A causa pode ter chegado antes da morte aparecer na tela
+            // (mensagem DEATH x snapshot): não sobrescreve com texto genérico.
+            document.getElementById('respawn-reason').textContent =
+              state.lastDeathCause ? `${state.lastDeathCause}!` : 'Você foi eliminado!';
             banner.classList.remove('hidden');
           }
           document.getElementById('respawn-countdown').textContent = Math.max(1, Math.ceil(me.respawnTimer));
@@ -2194,21 +2560,29 @@
 
       /* Anfitrião: histórico curto dos corpos para julgar colisões do convidado
          no instante que ele realmente viu (compensação de atraso) */
+      const historyPool = [];
       function recordLagHistory() {
         const now = performance.now();
-        net.history.push({
-          t: now,
-          segs: state.snakes.map(s => {
-            if (!s.alive) return null;
-            const arr = new Float32Array(s.segments.length * 2);
-            for (let i = 0; i < s.segments.length; i++) {
-              arr[i * 2] = s.segments[i].x;
-              arr[i * 2 + 1] = s.segments[i].y;
-            }
-            return arr;
-          })
-        });
-        while (net.history.length && net.history[0].t < now - NET.REWIND_CAP_MS - 50) net.history.shift();
+        // Reaproveita entradas e arrays antigos: sem alocação nova por frame
+        const entry = historyPool.pop() || { t: 0, segs: [] };
+        entry.t = now;
+        entry.segs.length = state.snakes.length;
+        for (let idx = 0; idx < state.snakes.length; idx++) {
+          const s = state.snakes[idx];
+          if (!s.alive) { entry.segs[idx] = null; continue; }
+          const needed = s.segments.length * 2;
+          let arr = entry.segs[idx];
+          if (!arr || arr.length !== needed) arr = new Float32Array(needed);
+          for (let i = 0; i < s.segments.length; i++) {
+            arr[i * 2] = s.segments[i].x;
+            arr[i * 2 + 1] = s.segments[i].y;
+          }
+          entry.segs[idx] = arr;
+        }
+        net.history.push(entry);
+        while (net.history.length && net.history[0].t < now - NET.REWIND_CAP_MS - 50) {
+          historyPool.push(net.history.shift());
+        }
       }
 
       function rewoundSegments(defenderIdx, rewindMs) {
@@ -2235,66 +2609,233 @@
           snake.netPos = null;
         }
         updatePeersBadge();
+        broadcastRoster();
         showToast(`${info.name} saiu da sala.`);
       }
 
       const VALID_MODES = ['endless', 'solo', '2v2', '3v3'];
 
+      /* ---------- Migração de anfitrião ----------
+         A sala tem época e roster conhecidos por todos, e os convidados já
+         estão conectados entre si (malha). Se o anfitrião sair ou sumir, o
+         jogador de menor slot assume a simulação na hora, pega o código da
+         sala para quem entrar depois, e a partida continua. */
+      function electSuccessor(excluded) {
+        const candidates = (state.roster || [])
+          .filter(pl => pl.sender !== state.hostSenderId && !(excluded || []).includes(pl.sender))
+          .sort((a, b) => a.slot - b.slot);
+        return candidates[0] || null;
+      }
+      function becomeHost(epoch) {
+        const oldHostSender = state.hostSenderId;
+        state.isHost = true;
+        state.hostConnected = false;
+        state.hostEpoch = epoch;
+        state.hostSenderId = tabId;
+        state.migration = null;
+        state.lastHostMsgAt = performance.now();
+        // Reconstrói os convidados a partir do roster
+        const nextPeers = {};
+        for (const pl of state.roster || []) {
+          if (pl.sender === tabId || pl.sender === oldHostSender) continue;
+          nextPeers[pl.sender] = {
+            slot: pl.slot, name: pl.name, skin: pl.skin, color: pl.color,
+            avatar: pl.avatar || null, peerId: pl.peerId || null,
+            ready: !!pl.ready, lastSeen: performance.now()
+          };
+        }
+        state.remotePeers = nextPeers;
+        // Cobra do anfitrião antigo vira bot; as dos demais humanos seguem deles
+        const humanSlots = new Set([state.localSlot, ...Object.values(nextPeers).map(rp => rp.slot)]);
+        for (const sn of state.snakes) {
+          if (!humanSlots.has(sn.id) && !sn.isBot) {
+            sn.isBot = true; sn.boosting = false; sn.aiTimer = 0; sn.netPos = null;
+          }
+        }
+        // Setores ao redor dos humanos já existem: não regenera duplicado
+        if (isInfiniteWorld()) {
+          for (const h of humanSnakes()) {
+            const cx = Math.floor(h.x / CHUNK_SIZE), cy = Math.floor(h.y / CHUNK_SIZE);
+            for (let dx = -STREAM_RADIUS_CHUNKS; dx <= STREAM_RADIUS_CHUNKS; dx++) {
+              for (let dy = -STREAM_RADIUS_CHUNKS; dy <= STREAM_RADIUS_CHUNKS; dy++) {
+                state.generatedChunks.add(`${cx + dx},${cy + dy}`);
+              }
+            }
+          }
+        }
+        net.snapBuf = {}; net.history = []; net.clockOffset = null;
+        net.lastSnapT = 0; net.lastFullT = 0;
+        resetNetBaseline();
+        claimRoomCodeAlias();
+        sendNet({ type: 'TAKEOVER', epoch, hostSender: tabId, roster: buildRoster(), config: roomConfig() });
+        broadcastRoster();
+        if (state.phase === 'playing' || state.phase === 'gameover') broadcastFullWorld();
+        document.getElementById('btn-play-again').textContent = 'Jogar Novamente';
+        updatePeersBadge();
+        refreshLobbyUI();
+        showToast('👑 Você assumiu a sala. A partida continua!');
+        trackEvent('migracao-anfitriao');
+      }
+      function startMigration(successorSender, epoch) {
+        if (state.isHost) return;
+        if (successorSender === tabId) { becomeHost(epoch); return; }
+        state.migration = {
+          successorSender, epoch,
+          deadline: performance.now() + 6000,
+          excluded: []
+        };
+        state.hostConnected = false;
+        const succ = (state.roster || []).find(pl => pl.sender === successorSender);
+        showToast(`👑 Anfitrião saiu. ${succ ? succ.name : 'O próximo jogador'} está assumindo a sala…`);
+      }
+      function acceptTakeover(msg) {
+        state.isHost = false;
+        state.hostSenderId = msg.sender;
+        state.hostEpoch = Number(msg.epoch) || state.hostEpoch + 1;
+        state.hostConnected = true;
+        state.migration = null;
+        state.lastHostMsgAt = performance.now();
+        state.remotePeers = {};
+        if (aliasPeer) { try { aliasPeer.destroy(); } catch (_) {} aliasPeer = null; }
+        net.clockOffset = null; net.lastSnapT = 0; net.lastFullT = 0; net.snapBuf = {};
+        applyRoster(msg);
+        sendNet(helloPayload({ resume: true }));
+        updatePeersBadge();
+        const host = (state.roster || []).find(pl => pl.sender === msg.sender);
+        showToast(`👑 ${host ? host.name : 'Novo anfitrião'} assumiu a sala. A partida continua!`);
+      }
+      /* Anfitrião saindo por vontade própria: nomeia o sucessor antes de sair */
+      function hostLeaveRoom() {
+        const successor = Object.entries(state.remotePeers)
+          .sort((a, b) => a[1].slot - b[1].slot)[0];
+        if (successor) {
+          sendNet({ type: 'MIGRATE', successorSender: successor[0], epoch: state.hostEpoch + 1 });
+        }
+        // Sai de verdade: lobby próprio, sala nova. O atraso curto deixa a
+        // mensagem MIGRATE sair antes de derrubar a conexão antiga; se ela
+        // se perder, a eleição por silêncio assume do mesmo jeito.
+        state.leavingRoom = true;
+        returnToLobby(false, true);
+        setTimeout(() => {
+          initRoomNetwork(makeRoomCode(), false);
+          showToast('Você saiu da sala. O próximo jogador assumiu e a partida continua.');
+        }, 400);
+      }
+      /* Coloca o jogador na partida em andamento (entrada tardia ou retorno) */
+      function hostAdmitSnake(slot, info, returning) {
+        if (state.phase !== 'playing') return;
+        while (state.snakes.length <= slot) {
+          const idx = state.snakes.length;
+          state.snakes.push(createSnakeEntity(idx, BOT_NAMES[idx % BOT_NAMES.length], null, true, '#f43f5e', 'viper'));
+        }
+        const snake = state.snakes[slot];
+        const teamMode = state.mode === '2v2' || state.mode === '3v3';
+        snake.team = teamMode ? (slot % 2 === 0 ? 'A' : 'B') : null;
+        snake.name = info.name;
+        snake.skin = info.skin;
+        snake.avatar = info.avatar || null;
+        snake.color = teamMode
+          ? (snake.team === 'A' ? THEMES[state.theme].teamAColor : THEMES[state.theme].teamBColor)
+          : info.color;
+        const wasBot = snake.isBot;
+        snake.isBot = false;
+        snake.netPos = null;
+        if (returning && wasBot && snake.alive) {
+          // Voltou: reassume a própria cobra como o bot a deixou
+          snake.epoch = (snake.epoch || 0) + 1;
+          snake.shieldTimer = Math.max(snake.shieldTimer, 1.5);
+        } else {
+          // Entrou agora: começa do zero, com escudo, sem herdar massa do bot
+          snake.score = 100;
+          snake.length = 15;
+          snake.alive = true;
+          respawnSnake(snake);
+        }
+      }
+
       function handleNetMessage(msg) {
         if (!msg || typeof msg !== 'object' || !msg.type || msg.sender === tabId) return;
         if (msg.room && msg.room !== state.roomCode) return;
+        if (state.leavingRoom) return; // já saí: não me puxa de volta
         const now = performance.now();
+        const fromHost = !state.hostSenderId || msg.sender === state.hostSenderId;
 
         if (state.isHost && state.remotePeers[msg.sender]) {
           state.remotePeers[msg.sender].lastSeen = now;
         }
-        if (!state.isHost && ['ASSIGN_SLOT', 'S', 'WF', 'WD', 'HOST_PING', 'PO'].includes(msg.type)) {
+        if (!state.isHost && fromHost &&
+            ['ASSIGN_SLOT', 'S', 'WF', 'WD', 'HOST_PING', 'PO', 'ROSTER', 'DEATH'].includes(msg.type)) {
           state.lastHostMsgAt = now;
+        }
+        // Anfitrião antigo que volta depois da migração: desce para convidado
+        if (state.isHost && msg.type === 'TAKEOVER' &&
+            (Number(msg.epoch) > state.hostEpoch ||
+             (Number(msg.epoch) === state.hostEpoch && state.migration === null && msg.sender !== tabId &&
+              ((state.roster || []).find(pl => pl.sender === msg.sender) || {}).slot < state.localSlot))) {
+          acceptTakeover(msg);
+          return;
         }
 
         if (msg.type === 'HELLO_PEER' && state.isHost) {
           if (msg.proto !== NET_PROTO) {
-            // Versão antiga do jogo: protocolo incompatível
             sendNet({ type: 'OUTDATED', targetSender: msg.sender });
             return;
           }
+          const cleanName = String(msg.name || '').trim().slice(0, 12);
+          const info = {
+            name: cleanName,
+            skin: SKINS.some(sk => sk.id === msg.skin) ? msg.skin : 'viper',
+            color: safeColor(msg.color, '#f43f5e'),
+            avatar: AVATAR_PRESETS.includes(msg.avatar) ? msg.avatar : null,
+            peerId: typeof msg.peerId === 'string' ? msg.peerId.slice(0, 80) : null,
+            ready: !!msg.ready
+          };
+          let isNew = false;
           if (!state.remotePeers[msg.sender]) {
             const usedSlots = new Set(Object.values(state.remotePeers).map(p => p.slot));
-            let slot = 1;
-            while (usedSlots.has(slot) && slot < 6) slot++;
+            usedSlots.add(state.localSlot);
+            // Retorno/migração: tenta recuperar o slot que já era dele
+            let slot = Number(msg.resumeSlot);
+            if (!msg.resume || !Number.isInteger(slot) || slot < 0 || slot >= 6 || usedSlots.has(slot)) {
+              slot = 0;
+              while (usedSlots.has(slot) && slot < 6) slot++;
+            }
             if (slot >= 6) {
               sendNet({ type: 'ROOM_FULL', targetSender: msg.sender });
               return;
             }
-            const cleanName = String(msg.name || '').trim().slice(0, 12) || `Amigo ${slot}`;
-            state.remotePeers[msg.sender] = {
-              slot,
-              name: cleanName,
-              skin: SKINS.some(sk => sk.id === msg.skin) ? msg.skin : 'viper',
-              color: safeColor(msg.color, '#f43f5e'),
-              lastSeen: now
-            };
-            showToast(state.phase === 'playing'
-              ? `${cleanName} entrou! Joga a partir da próxima rodada.`
-              : `${cleanName} entrou na sala!`);
+            isNew = true;
+            state.remotePeers[msg.sender] = Object.assign({ slot, lastSeen: now }, info);
+            if (!info.name) state.remotePeers[msg.sender].name = `Amigo ${slot}`;
+            if (state.phase === 'playing') {
+              hostAdmitSnake(slot, state.remotePeers[msg.sender], !!msg.resume);
+              showToast(msg.resume
+                ? `${state.remotePeers[msg.sender].name} voltou para a partida!`
+                : `${state.remotePeers[msg.sender].name} entrou e já está jogando!`);
+            } else {
+              showToast(`${state.remotePeers[msg.sender].name} entrou na sala!`);
+            }
           } else {
-            // Convidado já conhecido reenviou HELLO (ex.: editou o perfil): atualiza dados
             const known = state.remotePeers[msg.sender];
-            known.name = String(msg.name || '').trim().slice(0, 12) || known.name;
-            if (SKINS.some(sk => sk.id === msg.skin)) known.skin = msg.skin;
-            known.color = safeColor(msg.color, known.color);
+            if (info.name) known.name = info.name;
+            known.skin = info.skin; known.color = info.color;
+            known.avatar = info.avatar; known.ready = info.ready;
+            if (info.peerId) known.peerId = info.peerId;
+            // Cobra tinha virado bot (silêncio longo): devolve ao dono
+            const snake = state.snakes[known.slot];
+            if (state.phase === 'playing' && snake && snake.isBot) {
+              hostAdmitSnake(known.slot, known, true);
+            }
           }
           updatePeersBadge();
           sendNet({
-            type: 'ASSIGN_SLOT',
-            targetSender: msg.sender,
+            type: 'ASSIGN_SLOT', targetSender: msg.sender,
             slot: state.remotePeers[msg.sender].slot,
-            mode: state.mode,
-            totalCompetitors: state.totalCompetitors,
-            proto: NET_PROTO
+            epoch: state.hostEpoch, hostSender: tabId,
+            roster: buildRoster(), config: roomConfig(), proto: NET_PROTO
           });
-          // Entrou no meio da partida: recebe o mundo atual
-          if (state.phase === 'playing') broadcastFullWorld();
+          broadcastRoster();
+          if (state.phase === 'playing' || state.phase === 'gameover') broadcastFullWorld();
         } else if (msg.type === 'ROOM_FULL' && msg.targetSender === tabId && !state.isHost) {
           fallbackToOwnRoom('Sala cheia (6/6). Criamos uma sala nova para você.');
         } else if (msg.type === 'OUTDATED' && msg.targetSender === tabId && !state.isHost) {
@@ -2307,25 +2848,72 @@
           clearTimeout(joinTimeoutId);
           const wasConnected = state.hostConnected;
           state.hostConnected = true;
-          state.localSlot = Math.max(1, Math.min(5, Number(msg.slot) || 1));
-          if (VALID_MODES.includes(msg.mode)) state.mode = msg.mode;
-          state.totalCompetitors = Math.max(2, Math.min(6, Number(msg.totalCompetitors) || 6));
+          state.migration = null;
+          state.hostSenderId = msg.hostSender || msg.sender;
+          state.hostEpoch = Number(msg.epoch) || 0;
+          state.localSlot = Math.max(0, Math.min(5, Number(msg.slot) || 0));
+          applyRoster(msg);
           refreshLobbyUI();
           updatePeersBadge();
-          if (!wasConnected) showToast(`Conectado na sala ${state.roomCode}! Aguarde o anfitrião iniciar.`);
+          if (!wasConnected && state.phase === 'lobby') {
+            showToast(`Conectado na sala ${state.roomCode}! Aguarde o anfitrião iniciar.`);
+          }
+        } else if (msg.type === 'ROSTER' && !state.isHost && fromHost) {
+          if (Number(msg.epoch) >= state.hostEpoch) {
+            state.hostEpoch = Number(msg.epoch) || state.hostEpoch;
+            applyRoster(msg);
+            refreshLobbyUI();
+          }
+        } else if (msg.type === 'HOST_PING' && !state.isHost && fromHost) {
+          if (Number(msg.epoch) >= state.hostEpoch) {
+            state.hostEpoch = Number(msg.epoch) || state.hostEpoch;
+            applyRoster(msg);
+          }
+        } else if (msg.type === 'READY' && state.isHost && state.remotePeers[msg.sender]) {
+          state.remotePeers[msg.sender].ready = !!msg.ready;
+          broadcastRoster();
+        } else if (msg.type === 'MIGRATE' && !state.isHost && fromHost) {
+          startMigration(msg.successorSender, Number(msg.epoch) || state.hostEpoch + 1);
+        } else if (msg.type === 'TAKEOVER' && !state.isHost) {
+          const epoch = Number(msg.epoch) || 0;
+          const expected = state.migration && state.migration.successorSender === msg.sender;
+          if (epoch > state.hostEpoch || expected) acceptTakeover(msg);
+        } else if (msg.type === 'HELLO_REQUEST' && msg.targetSender === tabId && !state.isHost) {
+          sendNet(helloPayload({ resume: true }));
+        } else if (msg.type === 'PEER_PING' && state.isHost) {
+          // Convidado que o anfitrião não conhece mais (foi removido por
+          // silêncio): pede para ele se apresentar de novo e reassumir a cobra
+          if (!state.remotePeers[msg.sender]) {
+            sendNet({ type: 'HELLO_REQUEST', targetSender: msg.sender });
+          }
         } else if (msg.type === 'I' && state.isHost) {
           const info = state.remotePeers[msg.sender];
           const snake = info && state.snakes[info.slot];
           if (info && Number.isFinite(msg.r)) info.rtt = Math.max(0, Math.min(2000, msg.r));
           if (snake && !snake.isBot) {
-            if (Number.isFinite(msg.ta)) snake.targetAngle = msg.ta;
-            snake.boosting = !!msg.b;
-            if (snake.alive && Number.isFinite(msg.x) && Number.isFinite(msg.y) && Number.isFinite(msg.a) && msg.e === (snake.epoch || 0)) {
-              const ow = Math.min(NET.REWIND_CAP_MS, ((info && info.rtt) || 0) / 2);
-              snake.netPos = { x: msg.x, y: msg.y, a: msg.a, e: msg.e, ow, at: now };
-              // Ângulo do convidado, avançado pela meia volta da rede
-              const turnRate = snake.frozenTimer > 0 ? 2.1 : (snake.boosting ? 3.5 : 4.3);
-              snake.angle = turnTowards(msg.a, snake.targetAngle, turnRate * ow / 1000);
+            if (snake.alive && Number.isFinite(msg.x) && Number.isFinite(msg.y) &&
+                Number.isFinite(msg.a) && msg.e === (snake.epoch || 0)) {
+              // Valida a posição relatada: nada de teleporte nem velocidade
+              // impossível. Pacote fora do plausível é descartado.
+              const prev = snake.netPos;
+              let plausible = true;
+              if (prev && prev.e === msg.e) {
+                const dt = Math.max(0.001, (now - prev.at) / 1000);
+                const dist = Math.hypot(msg.x - prev.x, msg.y - prev.y);
+                if (dist > 430 * dt + 90) plausible = false;
+                const turn = Math.abs(normalizeAngle(msg.a - prev.a));
+                if (turn > 4.6 * dt + 0.7) plausible = false;
+              } else if (Math.hypot(msg.x - snake.x, msg.y - snake.y) > 650) {
+                plausible = false;
+              }
+              if (plausible) {
+                if (Number.isFinite(msg.ta)) snake.targetAngle = msg.ta;
+                snake.boosting = !!msg.b;
+                const ow = Math.min(NET.REWIND_CAP_MS, ((info && info.rtt) || 0) / 2);
+                snake.netPos = { x: msg.x, y: msg.y, a: msg.a, e: msg.e, ow, at: now };
+                const turnRate = snake.frozenTimer > 0 ? 2.1 : (snake.boosting ? 3.5 : 4.3);
+                snake.angle = turnTowards(msg.a, snake.targetAngle, turnRate * ow / 1000);
+              }
             }
           }
         } else if (msg.type === 'PI' && state.isHost) {
@@ -2335,14 +2923,35 @@
           if (Number.isFinite(sample) && sample >= 0 && sample < 5000) {
             net.rtt = net.rtt ? net.rtt + (sample - net.rtt) * 0.3 : sample;
           }
-        } else if (msg.type === 'WF' && !state.isHost && state.hostConnected) {
+        } else if (msg.type === 'WF' && !state.isHost && state.hostConnected && fromHost) {
+          applyRoster(msg);
           applyFullWorld(msg);
-        } else if (msg.type === 'WD' && !state.isHost && state.hostConnected) {
+        } else if (msg.type === 'WD' && !state.isHost && state.hostConnected && fromHost) {
           applyWorldDelta(msg);
-        } else if (msg.type === 'S' && !state.isHost && state.hostConnected) {
+        } else if (msg.type === 'S' && !state.isHost && state.hostConnected && fromHost) {
           applySnapshot(msg);
-        } else if (msg.type === 'LOBBY' && !state.isHost && state.hostConnected) {
+        } else if (msg.type === 'LOBBY' && !state.isHost && state.hostConnected && fromHost) {
           if (state.phase !== 'lobby') returnToLobby();
+        } else if (msg.type === 'LEAVE' && state.isHost) {
+          removeRemotePeer(msg.sender);
+        } else if (msg.type === 'KILL' && !state.isHost && fromHost) {
+          if (Number(msg.targetSlot) === state.localSlot) bumpStat('kills', 1);
+        } else if (msg.type === 'DEATH' && !state.isHost && state.hostConnected && fromHost) {
+          if (Number(msg.slot) === state.localSlot) {
+            const cause = String(msg.cause || 'Você foi eliminado').slice(0, 80);
+            bumpStat('deaths', 1);
+            noteMass(Number(msg.score) || 0);
+            state.lastDeathCause = cause;
+            const finalScore = Number(msg.score) || 0;
+            if (isInfiniteWorld() && finalScore > 100 && saveEndlessBest(finalScore)) {
+              state.isNewRecord = true;
+              showToast(`🎉 Novo recorde: ${finalScore} pts!`);
+            }
+            document.getElementById('respawn-reason').textContent = `${cause}!`;
+            if (state.phase === 'playing') {
+              document.getElementById('respawn-banner').classList.remove('hidden');
+            }
+          }
         }
       }
 
@@ -2355,25 +2964,51 @@
         } else {
           badge.textContent = `${count}/6 na sala`;
         }
+        renderRoster();
       }
 
-      /* Batimento: detecta anfitrião ou convidados que saíram */
+      /* Batimento: detecta quem saiu e elege sucessor se o anfitrião sumir */
       setInterval(() => {
         const now = performance.now();
         if (state.isHost) {
           const ids = Object.keys(state.remotePeers);
           if (ids.length === 0) return;
-          sendNet({ type: 'HOST_PING' });
+          sendNet({
+            type: 'HOST_PING', epoch: state.hostEpoch,
+            roster: buildRoster(), config: roomConfig()
+          });
           ids.forEach((id) => {
             if (now - state.remotePeers[id].lastSeen > 7000) removeRemotePeer(id);
           });
+        } else if (state.migration) {
+          // Sucessor não assumiu a tempo: exclui e elege o próximo
+          if (now > state.migration.deadline) {
+            const excluded = [...state.migration.excluded, state.migration.successorSender];
+            const next = electSuccessor(excluded);
+            if (!next) {
+              state.migration = null;
+              fallbackToOwnRoom('A sala ficou sem anfitrião. Criamos uma sala nova para você.');
+            } else if (next.sender === tabId) {
+              becomeHost(state.migration.epoch + 1);
+            } else {
+              state.migration = {
+                successorSender: next.sender, epoch: state.migration.epoch + 1,
+                deadline: now + 6000, excluded
+              };
+              showToast(`👑 ${next.name} está assumindo a sala…`);
+            }
+          }
         } else if (state.hostConnected) {
           sendNet({ type: 'PEER_PING' });
           sendFast({ type: 'PI', c: Math.round(now) });
           net.statsTick = (net.statsTick + 1) % 5;
           if (net.statsTick === 0) detectRelay();
-          if (now - state.lastHostMsgAt > 8000) {
-            fallbackToOwnRoom('O anfitrião saiu. Criamos uma sala nova para você.');
+          // Anfitrião sumiu (fechou o app, caiu a rede): elege o sucessor
+          // pelo roster em vez de derrubar a partida de todo mundo.
+          if (state.lastHostMsgAt && now - state.lastHostMsgAt > 4500) {
+            const successor = electSuccessor([]);
+            if (successor) startMigration(successor.sender, state.hostEpoch + 1);
+            else fallbackToOwnRoom('O anfitrião saiu. Criamos uma sala nova para você.');
           }
         }
       }, 1000);
@@ -2487,36 +3122,44 @@
         }
       }
 
+      /* Aceita um ponto {x,y} ou vários (um por jogador humano). Setores,
+         orbes e itens só somem quando estão longe de TODOS os jogadores. */
       function streamInfiniteWorldAround(focusX, focusY) {
-        const centerCx = Math.floor(focusX / CHUNK_SIZE);
-        const centerCy = Math.floor(focusY / CHUNK_SIZE);
+        const focuses = Array.isArray(focusX) ? focusX : [{ x: focusX, y: focusY }];
+        const centers = focuses.map(f => ({
+          cx: Math.floor(f.x / CHUNK_SIZE),
+          cy: Math.floor(f.y / CHUNK_SIZE)
+        }));
 
-        for (let dx = -STREAM_RADIUS_CHUNKS; dx <= STREAM_RADIUS_CHUNKS; dx++) {
-          for (let dy = -STREAM_RADIUS_CHUNKS; dy <= STREAM_RADIUS_CHUNKS; dy++) {
-            populateInfiniteSector(centerCx + dx, centerCy + dy);
+        for (const c of centers) {
+          for (let dx = -STREAM_RADIUS_CHUNKS; dx <= STREAM_RADIUS_CHUNKS; dx++) {
+            for (let dy = -STREAM_RADIUS_CHUNKS; dy <= STREAM_RADIUS_CHUNKS; dy++) {
+              populateInfiniteSector(c.cx + dx, c.cy + dy);
+            }
           }
         }
 
+        const farFromEveryone = (x, y) =>
+          focuses.every(f => Math.hypot(x - f.x, y - f.y) > DESPAWN_DIST);
         const pruneCircleArray = (arr) => {
           for (let i = arr.length - 1; i >= 0; i--) {
-            if (Math.hypot(arr[i].x - focusX, arr[i].y - focusY) > DESPAWN_DIST) {
-              arr.splice(i, 1);
-            }
+            if (farFromEveryone(arr[i].x, arr[i].y)) arr.splice(i, 1);
           }
         };
 
         pruneCircleArray(state.orbs);
         pruneCircleArray(state.powerups);
 
-        // Esquece setores distantes; seus obstáculos saem junto. Assim, ao voltar,
-        // o setor é recriado igual (seed determinística) em vez de ficar vazio.
+        // Esquece setores distantes de todos; seus obstáculos saem junto. Assim,
+        // ao voltar, o setor é recriado igual (seed determinística).
         state.generatedChunks.forEach((key) => {
           const [cxStr, cyStr] = key.split(',');
           const cx = Number(cxStr);
           const cy = Number(cyStr);
-          if (Math.abs(cx - centerCx) > STREAM_RADIUS_CHUNKS + 1 || Math.abs(cy - centerCy) > STREAM_RADIUS_CHUNKS + 1) {
-            state.generatedChunks.delete(key);
-          }
+          const nearSomeone = centers.some(c =>
+            Math.abs(cx - c.cx) <= STREAM_RADIUS_CHUNKS + 1 &&
+            Math.abs(cy - c.cy) <= STREAM_RADIUS_CHUNKS + 1);
+          if (!nearSomeone) state.generatedChunks.delete(key);
         });
 
         const pruneByChunk = (arr) => {
@@ -2720,6 +3363,7 @@
           overdriveTimer: 0,
           ghostTimer: 0,
           frozenTimer: 0,
+          freezeAuraTimer: 0,
           aiTimer: 0,
           epoch: 0,
           netPos: null
@@ -2727,9 +3371,10 @@
       }
 
       function spawnOrb(x = null, y = null, value = 10, bonus = false, color = null) {
-        if (state.orbs.length >= MAX_ORBS + 35) return;
+        const orbCap = MAX_ORBS + 35 + Math.max(0, humanSnakes().length - 1) * 90;
+        if (state.orbs.length >= orbCap) return;
         const margin = 80;
-        const me = state.snakes[state.localSlot];
+        const me = randomHumanSnake();
         let ox = x;
         let oy = y;
 
@@ -2774,8 +3419,8 @@
       }
 
       function spawnSpecialItem() {
-        if (state.powerups.length >= 7) return;
-        const me = state.snakes[state.localSlot];
+        if (state.powerups.length >= 7 + Math.max(0, humanSnakes().length - 1) * 3) return;
+        const me = randomHumanSnake();
         if (isInfiniteWorld() && me) {
           const ang = me.angle + (Math.random() - 0.5) * 2.6;
           const dist = 380 + Math.random() * 950;
@@ -2790,12 +3435,15 @@
       }
 
       function spawnParticle(x, y, vx, vy, color, life = 0.6) {
-        if (state.particles.length >= MAX_PARTICLES) return;
+        if (state.settings && state.settings.reducedMotion) return;
+        if (state.particles.length >= (state.lowPerf ? 18 : MAX_PARTICLES)) return;
         state.particles.push({ x, y, vx, vy, color, life });
       }
 
       function startArenaMatch() {
         sfx.init();
+        bumpStat('games', 1);
+        trackEvent('partida-' + state.mode);
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resetInputState();
         state.paused = false;
@@ -2834,9 +3482,8 @@
 
           if (state.mode === '2v2' || state.mode === '3v3') {
             team = i % 2 === 0 ? 'A' : 'B';
-            color = i === state.localSlot
-              ? state.selectedColor
-              : (team === 'A' ? palette.teamAColor : palette.teamBColor);
+            // Uma cor por time, para todo mundo: humano não mistura com o rival
+            color = team === 'A' ? palette.teamAColor : palette.teamBColor;
           }
 
           let name = '';
@@ -2847,7 +3494,7 @@
           } else if (remoteBySlot[i]) {
             name = remoteBySlot[i].name;
             skinId = remoteBySlot[i].skin;
-            color = remoteBySlot[i].color;
+            if (!team) color = remoteBySlot[i].color;
             isBot = false;
           } else {
             const allyTag = team ? (team === 'A' ? ' (Aliado)' : ' (Rival)') : '';
@@ -2855,7 +3502,11 @@
             isBot = true;
           }
 
-          state.snakes.push(createSnakeEntity(i, name, team, isBot, color, skinId));
+          const entity = createSnakeEntity(i, name, team, isBot, color, skinId);
+          entity.avatar = i === state.localSlot
+            ? myAvatarEmoji()
+            : (remoteBySlot[i] ? (remoteBySlot[i].avatar || null) : null);
+          state.snakes.push(entity);
         }
 
         const me = state.snakes[state.localSlot];
@@ -2940,7 +3591,7 @@
       function computeBotSteering(bot, dt) {
         const diff = DIFFICULTY_CFG[state.botDifficulty];
         const infinite = isInfiniteWorld();
-        const me = state.snakes[state.localSlot];
+        const me = nearestHumanSnake(bot.x, bot.y);
         bot.aiTimer -= dt;
 
         const lookAhead = diff.lookAhead;
@@ -3110,42 +3761,64 @@
               spawnParticle(snake.x, snake.y, Math.cos(a) * 150, Math.sin(a) * 150, '#e879f9', 0.55);
             }
             break;
-          case 'freeze':
-            if (isLocal) {
-              sfx.freezePulse();
-              showToast('❄️ Nova Glacial! Inimigos Congelados!');
-            }
-            state.shockwaves.push({ x: snake.x, y: snake.y, r: 20, maxR: 540, life: 0.65 });
-            for (let i = 0; i < state.snakes.length; i++) {
-              const other = state.snakes[i];
-              if (!other.alive || other.id === snake.id) continue;
-              if (snake.team && other.team === snake.team) continue;
-              if (other.shieldTimer > 0) continue;
-              if (Math.hypot(other.x - snake.x, other.y - snake.y) <= 540) {
-                other.frozenTimer = 3.5;
-                if (other.id === state.localSlot) {
-                  sfx.freezePulse();
-                  showToast('🥶 Você foi congelado por uma Nova Glacial!');
-                }
-              }
+          case 'freeze': {
+            // Não desperdiça: se não há inimigo no alcance, a Nova fica
+            // guardada por 10s e dispara sozinha quando alguém aproximar.
+            const enemyNear = state.snakes.some(other =>
+              other.alive && other.id !== snake.id &&
+              !(snake.team && other.team === snake.team) &&
+              Math.hypot(other.x - snake.x, other.y - snake.y) <= 540);
+            if (enemyNear) {
+              triggerFreezeNova(snake);
+            } else {
+              snake.freezeAuraTimer = 10.0;
+              if (isLocal) showToast('❄️ Nova Glacial guardada! Dispara quando um inimigo aproximar.');
             }
             break;
+          }
+        }
+      }
+
+      function triggerFreezeNova(snake) {
+        snake.freezeAuraTimer = 0;
+        if (snake.id === state.localSlot) {
+          sfx.freezePulse();
+          showToast('❄️ Nova Glacial! Inimigos Congelados!');
+        }
+        state.shockwaves.push({ x: snake.x, y: snake.y, r: 20, maxR: 540, life: 0.65 });
+        for (let i = 0; i < state.snakes.length; i++) {
+          const other = state.snakes[i];
+          if (!other.alive || other.id === snake.id) continue;
+          if (snake.team && other.team === snake.team) continue;
+          if (other.shieldTimer > 0) continue;
+          if (Math.hypot(other.x - snake.x, other.y - snake.y) <= 540) {
+            other.frozenTimer = 3.5;
+            if (other.id === state.localSlot) {
+              sfx.freezePulse();
+              showToast('🥶 Você foi congelado por uma Nova Glacial!');
+            }
+          }
         }
       }
 
       function eliminateSnake(snake, killerName = null, hazardReason = null) {
         if (!snake.alive) return;
         snake.alive = false;
-        snake.respawnTimer = isInfiniteWorld() ? 1.5 : 3.0;
+        snake.respawnTimer = isInfiniteWorld() ? 2.0 : 3.0;
         snake.boosting = false;
 
         const dropStep = Math.max(2, Math.ceil(snake.segments.length / 18));
+        const dropCount = Math.ceil(snake.segments.length / dropStep);
+        // Quem morre com pouca massa não vira banquete: o total largado é
+        // proporcional ao que a cobra acumulou acima da massa inicial.
+        const dropValue = Math.max(4, Math.min(25,
+          Math.round(Math.max(0, snake.score - 100) / Math.max(1, dropCount))));
         for (let i = 0; i < snake.segments.length; i += dropStep) {
           const seg = snake.segments[i];
           spawnOrb(
             seg.x + (Math.random() - 0.5) * 14,
             seg.y + (Math.random() - 0.5) * 14,
-            15,
+            dropValue,
             true,
             snake.color
           );
@@ -3157,18 +3830,28 @@
           spawnParticle(snake.x, snake.y, Math.cos(a) * sp, Math.sin(a) * sp, snake.color, 0.55);
         }
 
+        const cause = killerName
+          ? `${killerName} te cercou`
+          : (hazardReason ? `Você ${hazardReason}` : 'Você foi eliminado');
         if (snake.id === state.localSlot) {
           sfx.crash();
-          state.lastDeathCause = killerName
-            ? `${killerName} te cercou`
-            : (hazardReason ? `Você ${hazardReason}` : 'Você foi eliminado');
-          if (isInfiniteWorld()) {
-            state.isNewRecord = saveEndlessBest(snake.score) || state.isNewRecord;
-            finishRound();
-            return;
+          bumpStat('deaths', 1);
+          noteMass(snake.score);
+          state.lastDeathCause = cause;
+          // Modo Infinito não tem fim de partida: quem morre renasce sozinho
+          // (anfitrião, convidado ou solo) e os demais seguem jogando.
+          // Só sai quem quiser, pelo menu de pausa.
+          if (isInfiniteWorld() && snake.score > 100 && saveEndlessBest(snake.score)) {
+            state.isNewRecord = true;
+            showToast(`🎉 Novo recorde: ${snake.score} pts!`);
           }
-          document.getElementById('respawn-reason').textContent = `${state.lastDeathCause}!`;
+          document.getElementById('respawn-reason').textContent = `${cause}!`;
           document.getElementById('respawn-banner').classList.remove('hidden');
+        } else if (!snake.isBot && hasRemotePeers()) {
+          // Avisa o convidado da causa e do placar final dele (recorde é dele)
+          sendNet({ type: 'DEATH', slot: snake.id, cause, score: Math.round(snake.score) });
+          if (killerName) showToast(`💥 ${killerName} cercou ${snake.name}!`);
+          else if (hazardReason) showToast(`⚠️ ${snake.name} ${hazardReason}!`);
         } else if (killerName) {
           showToast(`💥 ${killerName} cercou ${snake.name}!`);
         } else if (hazardReason) {
@@ -3177,18 +3860,21 @@
       }
 
       function respawnSnake(snake) {
-        const me = state.snakes[state.localSlot];
         const aliveAlly = snake.team
           ? state.snakes.find(s => s.alive && s.id !== snake.id && s.team === snake.team)
           : null;
-
-        const pos = findSafeSpawn(aliveAlly, me);
-        const heading = (isInfiniteWorld() && me)
-          ? Math.atan2(me.y - pos.y, me.x - pos.x) + (Math.random() - 0.5) * 0.8
+        // Humano renasce na região onde estava explorando (não é puxado para
+        // perto do anfitrião); bot renasce perto de algum humano, para manter
+        // a ação onde há gente jogando.
+        const focus = isInfiniteWorld()
+          ? (snake.isBot ? randomHumanSnake() : snake)
+          : null;
+        const pos = findSafeSpawn(aliveAlly, focus);
+        const heading = (isInfiniteWorld() && focus)
+          ? Math.atan2(focus.y - pos.y, focus.x - pos.x) + (Math.random() - 0.5) * 0.8
           : Math.atan2(ARENA_SIZE / 2 - pos.y, ARENA_SIZE / 2 - pos.x);
 
-        const waveBonusLen = isInfiniteWorld() ? Math.min(22, (state.endlessWave - 1) * 2) : 0;
-        const initLen = 15 + waveBonusLen;
+        const initLen = 15;
 
         snake.alive = true;
         snake.epoch = (snake.epoch || 0) + 1;
@@ -3202,12 +3888,13 @@
         snake.angle = heading;
         snake.targetAngle = heading;
         snake.length = initLen;
-        if (isInfiniteWorld()) snake.score = 100 + waveBonusLen * 15;
+        if (isInfiniteWorld()) snake.score = 100;
         snake.shieldTimer = 2.5;
         snake.magnetTimer = 0;
         snake.overdriveTimer = 0;
         snake.ghostTimer = 0;
         snake.frozenTimer = 0;
+        snake.freezeAuraTimer = 0;
         snake.segments = [];
         for (let i = 0; i < initLen; i++) {
           snake.segments.push({
@@ -3324,6 +4011,25 @@
           if (kx !== 0 || ky !== 0) {
             state.input.targetAngle = Math.atan2(ky, kx);
           }
+          // Q/E giram a direção alvo continuamente (360° de verdade no teclado)
+          const turn = (state.input.keys.turnRight ? 1 : 0) - (state.input.keys.turnLeft ? 1 : 0);
+          if (turn !== 0) {
+            const base = state.input.targetAngle !== null ? state.input.targetAngle : localSnake.angle;
+            state.input.targetAngle = normalizeAngle(base + turn * 3.8 * dt);
+          }
+          // Gamepad: analógico esquerdo guia, botão de baixo/gatilho é turbo
+          try {
+            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (const pad of pads) {
+              if (!pad || !pad.connected) continue;
+              const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+              if (Math.hypot(ax, ay) > 0.35) state.input.targetAngle = Math.atan2(ay, ax);
+              state.input.boost.gamepad = !!((pad.buttons[0] && pad.buttons[0].pressed) ||
+                (pad.buttons[7] && pad.buttons[7].pressed) ||
+                (pad.buttons[6] && pad.buttons[6].pressed));
+              break;
+            }
+          } catch (_) {}
           if (state.input.targetAngle !== null) {
             localSnake.targetAngle = state.input.targetAngle;
           }
@@ -3342,26 +4048,18 @@
         }
 
         if (infinite) {
-          const meWave = state.snakes[state.localSlot];
-          if (meWave && meWave.alive) {
-            // Só marca; gravação no localStorage acontece na morte/saída (não a cada frame)
-            if (meWave.score > state.endlessBest) state.isNewRecord = true;
-            const nextWave = Math.max(1, 1 + Math.floor((meWave.score - 100) / 250));
-            if (nextWave > state.endlessWave) {
-              state.endlessWave = nextWave;
-              sfx.powerup();
-              showToast(`♾️ ONDA ${state.endlessWave}! Novos desafios na névoa!`);
-              spawnSpecialItem();
-            }
-
-            streamTick += dt;
-            if (streamTick >= 0.35) {
-              streamTick = 0;
-              streamInfiniteWorldAround(meWave.x, meWave.y);
-
+          // Sem relógio e sem fim: a sessão dura enquanto houver quem queira
+          // jogar. Onda/recorde são individuais (ver updateHUD).
+          streamTick += dt;
+          if (streamTick >= 0.35) {
+            streamTick = 0;
+            const humans = humanSnakes().filter(h => h.alive);
+            if (humans.length) {
+              streamInfiniteWorldAround(humans);
               for (let b = 0; b < state.snakes.length; b++) {
                 const bot = state.snakes[b];
-                if (bot.isBot && bot.alive && Math.hypot(bot.x - meWave.x, bot.y - meWave.y) > 2400) {
+                if (bot.isBot && bot.alive &&
+                    humans.every(h => Math.hypot(bot.x - h.x, bot.y - h.y) > 2400)) {
                   respawnSnake(bot);
                 }
               }
@@ -3399,6 +4097,14 @@
           if (s.overdriveTimer > 0) s.overdriveTimer -= dt;
           if (s.ghostTimer > 0) s.ghostTimer -= dt;
           if (s.frozenTimer > 0) s.frozenTimer -= dt;
+          if (s.freezeAuraTimer > 0) {
+            s.freezeAuraTimer -= dt;
+            const enemyNear = state.snakes.some(other =>
+              other.alive && other.id !== s.id &&
+              !(s.team && other.team === s.team) &&
+              Math.hypot(other.x - s.x, other.y - s.y) <= 460);
+            if (enemyNear) triggerFreezeNova(s);
+          }
 
           // Zonas criogênicas
           for (let i = 0; i < state.iceZones.length; i++) {
@@ -3429,7 +4135,8 @@
 
           if (isBoosting && !hasOverdrive) {
             s.length = Math.max(12, s.length - dt * 2.1);
-            if (Math.random() < 0.2) {
+            s.score = Math.max(100, s.score - dt * 10);
+            if (Math.random() < dt * 12) {
               const tail = s.segments[s.segments.length - 1];
               if (tail) spawnOrb(tail.x, tail.y, 4, false, s.color);
             }
@@ -3505,7 +4212,7 @@
             if (dist < eatRadius) {
               s.score += o.value;
               s.length = Math.min(MAX_VISUAL_SEGMENTS, s.length + (o.bonus ? 1.4 : 0.45));
-              if (s.id === state.localSlot) sfx.eat(o.bonus);
+              if (s.id === state.localSlot) { sfx.eat(o.bonus); bumpStat('orbs', 1); noteMass(s.score); }
               state.orbs.splice(i, 1);
             }
           }
@@ -3558,6 +4265,10 @@
                   }
                 } else {
                   defender.score += 60;
+                  if (defender.id === state.localSlot) bumpStat('kills', 1);
+                  else if (!defender.isBot && hasRemotePeers()) {
+                    sendNet({ type: 'KILL', targetSlot: defender.id });
+                  }
                   eliminateSnake(attacker, defender.name, null);
                 }
                 break;
@@ -3567,10 +4278,13 @@
           }
         }
 
-        while (state.orbs.length < MAX_ORBS) {
+        const orbTarget = MAX_ORBS + Math.max(0, humanSnakes().length - 1) * 70;
+        while (state.orbs.length < orbTarget) {
+          const before = state.orbs.length;
           spawnOrb(null, null, Math.random() < 0.08 ? 25 : 10, Math.random() < 0.08);
+          if (state.orbs.length === before) break; // teto atingido
         }
-        if (state.powerups.length < 6 && Math.random() < 0.03) {
+        if (state.powerups.length < 6 && Math.random() < dt * 1.8) {
           spawnSpecialItem();
         }
 
@@ -3595,7 +4309,18 @@
         }
       }
 
+      let lastHudAt = 0;
       function updateHUD() {
+        const nowMs = performance.now();
+        if (state.phase === 'playing' && lastHudAt) {
+          const elapsed = Math.min(2, (nowMs - lastHudAt) / 1000);
+          stats.playSeconds += elapsed;
+          stats.today.playSeconds = (stats.today.playSeconds || 0) + elapsed;
+          const meNow = state.snakes[state.localSlot];
+          if (meNow) noteMass(meNow.score);
+          if (Math.floor(stats.playSeconds) % 15 === 0) checkMissions();
+        }
+        lastHudAt = nowMs;
         const timerEl = document.getElementById('hud-timer');
         const infinite = isInfiniteWorld();
 
@@ -3621,6 +4346,16 @@
 
         const me = state.snakes[state.localSlot];
         if (me) {
+          if (infinite) {
+            const myWave = waveForScore(me.score);
+            if (myWave > state.endlessWave && me.alive && state.phase === 'playing') {
+              sfx.powerup();
+              showToast(`♾️ ONDA ${myWave}! Sua massa está crescendo!`);
+            }
+            state.endlessWave = myWave;
+            timerEl.textContent = `♾️ ONDA ${myWave}`;
+            if (me.score > state.endlessBest) state.isNewRecord = true;
+          }
           document.getElementById('hud-my-score').textContent = me.score;
           if (infinite) {
             document.getElementById('hud-best-score').textContent = Math.max(state.endlessBest, me.score);
@@ -3637,6 +4372,7 @@
           if (me.magnetTimer > 0) pills.push(`<span class="soft-box" style="padding:4px 8px; font-size:10px; font-weight:800;">🧲 Ímã ${Math.ceil(me.magnetTimer)}s</span>`);
           if (me.overdriveTimer > 0) pills.push(`<span class="soft-box" style="padding:4px 8px; font-size:10px; font-weight:800;">⚡ Turbo ${Math.ceil(me.overdriveTimer)}s</span>`);
           if (me.ghostTimer > 0) pills.push(`<span class="soft-box" style="padding:4px 8px; font-size:10px; font-weight:800;">👻 Espectral ${Math.ceil(me.ghostTimer)}s</span>`);
+          if (me.freezeAuraTimer > 0) pills.push(`<span class="soft-box" style="padding:4px 8px; font-size:10px; font-weight:800; border-color:#38bdf8;">❄️ Nova pronta ${Math.ceil(me.freezeAuraTimer)}s</span>`);
           buffsEl.innerHTML = pills.join('');
         }
 
@@ -3658,7 +4394,7 @@
           lbEl.innerHTML = ranked.map((s, i) => {
             const isMe = s.id === state.localSlot;
             const nameColor = state.theme === 'nokia' ? '#0f380f' : (state.theme === 'notebook' ? '#1d4ed8' : safeColor(s.color, '#ffffff'));
-            const avatar = isMe && state.profile ? avatarMarkup(state.profile.avatar, 16) : '';
+            const avatar = isMe && state.profile ? avatarMarkup(state.profile.avatar, 16) : (s.avatar ? `<span style="font-size:13px;">${escapeHTML(s.avatar)}</span>` : '');
             return `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:${isMe ? '900' : '600'};">
               <span style="display:flex; align-items:center; gap:4px; min-width:0;">${avatar}<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:${nameColor}">${i + 1}. ${escapeHTML(s.name)}</span></span>
@@ -3695,7 +4431,7 @@
         state.phase = 'gameover';
         // Modo infinito: fim = morte (o som de batida já tocou). Arena: vitória ou derrota.
         if (!isInfiniteWorld()) {
-          if (didLocalPlayerWin()) sfx.win();
+          if (didLocalPlayerWin()) { sfx.win(); bumpStat('wins', 1); }
           else sfx.lose();
         }
         if (state.isHost && hasRemotePeers()) broadcastFullWorld();
@@ -3704,6 +4440,7 @@
 
       function openGameOverModal() {
         state.paused = false;
+        if (!state.isHost && !isInfiniteWorld() && didLocalPlayerWin()) bumpStat('wins', 1);
         document.getElementById('modal-pause').classList.add('hidden');
         document.getElementById('respawn-banner').classList.add('hidden');
         const winnerEl = document.getElementById('gameover-winner');
@@ -3801,10 +4538,15 @@
         for (let i = s.segments.length - 1; i >= 1; i--) {
           const seg = s.segments[i];
           const ratio = 1 - i / s.segments.length;
-          const segR = 7.2 + ratio * 6.8;
+          const thick = 1 + Math.min(0.55, Math.max(0, s.length - 15) / 220);
+          const segR = (7.2 + ratio * 6.8) * thick;
 
           let segFill = bodyColor;
-          if (!isFrozen) {
+          if (!isFrozen && s.skin === 'rainbow') {
+            segFill = `hsl(${(nowSec * 90 + i * 14) % 360}, 90%, 62%)`;
+          } else if (!isFrozen && s.skin === 'void') {
+            segFill = i % 5 === 0 ? '#a855f7' : '#17102b';
+          } else if (!isFrozen) {
             if (s.skin === 'coral' && i % 3 === 0) segFill = '#09090b';
             else if (s.skin === 'coral' && i % 3 === 1) segFill = '#f8fafc';
             else if (s.skin === 'axolotl' && i % 4 === 0) segFill = '#f472b6';
@@ -4113,9 +4855,12 @@
           state.camera.y += (me.y - state.camera.y) * Math.min(1, dt * 8);
         }
 
-        const scale = Math.max(0.75, Math.min(1.15, Math.min(viewW, viewH) / 560));
-        const halfViewW = viewW / scale + 80;
-        const halfViewH = viewH / scale + 80;
+        const myLen = me ? me.length : 15;
+        const zoomOut = 1 / (1 + Math.min(0.38, Math.max(0, myLen - 30) / 260));
+        const scale = Math.max(0.55, Math.min(1.15, Math.min(viewW, viewH) / 560)) * zoomOut;
+        state.renderScale = scale;
+        const halfViewW = viewW / (2 * scale) + 90;
+        const halfViewH = viewH / (2 * scale) + 90;
 
         ctx.save();
         ctx.translate(viewW / 2, viewH / 2);
@@ -4124,10 +4869,10 @@
 
         // 1) Grade Infinita
         const gridStep = isNotebook ? 48 : 80;
-        const rawStartX = Math.floor((state.camera.x - halfViewW) / gridStep) * gridStep;
-        const rawEndX = state.camera.x + halfViewW;
-        const rawStartY = Math.floor((state.camera.y - halfViewH) / gridStep) * gridStep;
-        const rawEndY = state.camera.y + halfViewH;
+        const rawStartX = Math.floor((state.camera.x - halfViewW - gridStep) / gridStep) * gridStep;
+        const rawEndX = state.camera.x + halfViewW + gridStep;
+        const rawStartY = Math.floor((state.camera.y - halfViewH - gridStep) / gridStep) * gridStep;
+        const rawEndY = state.camera.y + halfViewH + gridStep;
 
         const startX = infinite ? rawStartX : Math.max(0, rawStartX);
         const endX = infinite ? rawEndX : Math.min(ARENA_SIZE, rawEndX);
@@ -4354,10 +5099,13 @@
           }
         }
 
-        // 10) Serpentes
+        // 10) Serpentes (só as que estão na tela)
         for (let i = 0; i < state.snakes.length; i++) {
           const s = state.snakes[i];
           if (!s.alive) continue;
+          if (s.maxX !== undefined &&
+              (s.maxX < state.camera.x - halfViewW || s.minX > state.camera.x + halfViewW ||
+               s.maxY < state.camera.y - halfViewH || s.minY > state.camera.y + halfViewH)) continue;
           const isAlly = me && s.id !== me.id && me.team && s.team === me.team;
           drawCustomSnake(ctx, s, isAlly, nowSec);
 
@@ -4409,7 +5157,7 @@
           ctx.restore();
         }
 
-        if (state.phase === 'playing') {
+        if (state.phase === 'playing' && (!state.lowPerf || (state.frameCount = (state.frameCount || 0) + 1) % 2 === 0)) {
           renderRadarOrMinimap(pal, nowSec);
         }
       }
@@ -4548,6 +5296,27 @@
         return state.phase === 'playing' && state.isHost && !hasRemotePeers();
       }
 
+      function applySettings() {
+        sfx.volume = state.settings.volume;
+        document.body.classList.toggle('reduced-motion', !!state.settings.reducedMotion);
+        const tb = document.getElementById('btn-turbo');
+        if (tb) {
+          if (state.settings.turboSide === 'left') {
+            tb.style.left = '18px'; tb.style.right = 'auto';
+          } else {
+            tb.style.right = '18px'; tb.style.left = 'auto';
+          }
+        }
+        const dz = document.getElementById('set-deadzone');
+        if (dz) dz.value = state.settings.deadzone;
+        const vol = document.getElementById('set-volume');
+        if (vol) vol.value = Math.round(state.settings.volume * 100);
+        const sideBtn = document.getElementById('btn-set-turbo-side');
+        if (sideBtn) sideBtn.textContent = state.settings.turboSide === 'left' ? '⬅️ Turbo à esquerda' : 'Turbo à direita ➡️';
+        const motionBtn = document.getElementById('btn-set-motion');
+        if (motionBtn) motionBtn.textContent = state.settings.reducedMotion ? 'Movimento reduzido: ligado' : 'Movimento reduzido: desligado';
+      }
+
       function updateSoundLabels() {
         const headerBtn = document.getElementById('btn-sound-toggle');
         if (headerBtn) headerBtn.textContent = sfx.enabled ? '🔊' : '🔇';
@@ -4608,10 +5377,16 @@
           if (t.identifier === state.touchJoy.id) {
             state.touchJoy.currX = t.clientX;
             state.touchJoy.currY = t.clientY;
-            const dx = t.clientX - state.touchJoy.originX;
-            const dy = t.clientY - state.touchJoy.originY;
-            if (Math.hypot(dx, dy) > 8) {
+            let dx = t.clientX - state.touchJoy.originX;
+            let dy = t.clientY - state.touchJoy.originY;
+            const dist = Math.hypot(dx, dy);
+            if (dist > state.settings.deadzone) {
               state.input.targetAngle = Math.atan2(dy, dx);
+              // Origem flutuante: arrastar longe não exige voltar ao ponto inicial
+              if (dist > 72) {
+                state.touchJoy.originX = t.clientX - (dx / dist) * 72;
+                state.touchJoy.originY = t.clientY - (dy / dist) * 72;
+              }
             }
           }
         }
@@ -4636,8 +5411,12 @@
 
       canvas.addEventListener('mousemove', (e) => {
         if (state.phase !== 'playing' || state.paused) return;
-        const dx = e.clientX - viewW / 2;
-        const dy = e.clientY - viewH / 2;
+        const me = state.snakes[state.localSlot];
+        const scale = state.renderScale || 1;
+        const headX = me ? viewW / 2 + (me.x - state.camera.x) * scale : viewW / 2;
+        const headY = me ? viewH / 2 + (me.y - state.camera.y) * scale : viewH / 2;
+        const dx = e.clientX - headX;
+        const dy = e.clientY - headY;
         if (Math.hypot(dx, dy) > 12) {
           state.input.targetAngle = Math.atan2(dy, dx);
         }
@@ -4692,6 +5471,8 @@
         if (e.code === 'ArrowUp' || e.code === 'KeyW') state.input.keys.up = true;
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.input.keys.down = true;
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.input.keys.left = true;
+        if (e.code === 'KeyQ') state.input.keys.turnLeft = true;
+        if (e.code === 'KeyE') state.input.keys.turnRight = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') state.input.keys.right = true;
         if (e.code === 'Space' || e.code === 'ShiftLeft') {
           state.input.boost.key = true;
@@ -4703,6 +5484,8 @@
         if (e.code === 'ArrowUp' || e.code === 'KeyW') state.input.keys.up = false;
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.input.keys.down = false;
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.input.keys.left = false;
+        if (e.code === 'KeyQ') state.input.keys.turnLeft = false;
+        if (e.code === 'KeyE') state.input.keys.turnRight = false;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') state.input.keys.right = false;
         if (e.code === 'Space' || e.code === 'ShiftLeft') {
           state.input.boost.key = false;
@@ -4714,7 +5497,8 @@
       function persistEndlessProgress() {
         if (state.phase === 'playing' && isInfiniteWorld()) {
           const me = state.snakes[state.localSlot];
-          if (me && me.alive && state.isHost) saveEndlessBest(me.score);
+          // Recorde é de cada aparelho: vale para anfitrião e convidado
+          if (me && me.alive) saveEndlessBest(me.score);
         }
       }
       document.addEventListener('visibilitychange', () => {
@@ -4775,12 +5559,14 @@
 
       function buildCustomizationSelectors() {
         const skinGrid = document.getElementById('skin-selector-grid');
-        skinGrid.innerHTML = SKINS.map(sk => `
-          <button type="button" data-skin-btn="${sk.id}" class="soft-box opt-card">
-            <div style="font-size:15px; line-height:1; pointer-events:none;">${sk.icon}</div>
-            <div style="font-size:9px; font-weight:900; margin-top:4px; pointer-events:none;">${sk.name.split(' ')[0]}</div>
-          </button>
-        `).join('');
+        skinGrid.innerHTML = SKINS.map(sk => {
+          const locked = !skinUnlocked(sk);
+          return `
+          <button type="button" data-skin-btn="${sk.id}" class="soft-box opt-card" ${locked ? 'style="opacity:0.55;"' : ''}>
+            <div style="font-size:15px; line-height:1; pointer-events:none;">${locked ? '🔒' : sk.icon}</div>
+            <div style="font-size:10px; font-weight:900; margin-top:4px; pointer-events:none;">${sk.name.split(' ')[0]}</div>
+          </button>`;
+        }).join('');
 
         const colorRow = document.getElementById('color-swatch-row');
         colorRow.innerHTML = SNAKE_COLORS.map(c => `
@@ -4866,9 +5652,21 @@
         anchor.appendChild(div);
       }
 
-      function returnToLobby() {
+      function returnToLobby(leaveRoom = false, skipLobbyMsg = false) {
         persistEndlessProgress();
-        if (state.isHost && hasRemotePeers() && state.phase !== 'lobby') sendNet({ type: 'LOBBY' });
+        if (leaveRoom && state.isHost && hasRemotePeers() && !skipLobbyMsg) {
+          hostLeaveRoom();
+          return;
+        }
+        if (leaveRoom && !state.isHost && state.hostConnected) {
+          // Sair é decisão individual: avisa o anfitrião (a cobra vira bot)
+          // e volta para uma sala própria, sem travar quem ficou.
+          sendNet({ type: 'LEAVE' });
+          state.leavingRoom = true;
+          setTimeout(() => initRoomNetwork(makeRoomCode(), false), 300);
+          showToast('Você saiu da sala. Os demais seguem jogando.');
+        }
+        if (state.isHost && hasRemotePeers() && state.phase !== 'lobby' && !skipLobbyMsg) sendNet({ type: 'LOBBY' });
         state.phase = 'lobby';
         state.paused = false;
         resetInputState();
@@ -4889,6 +5687,8 @@
         document.getElementById('respawn-banner').classList.add('hidden');
         document.getElementById('lobby-screen').classList.remove('hidden');
         refreshLobbyUI();
+        renderStatsPanel();
+        saveStats();
       }
 
       /* -----------------------------------------------------------------------
@@ -4933,6 +5733,7 @@
         document.getElementById('btn-save-profile').textContent = firstTime ? 'Salvar e Começar' : 'Salvar Perfil';
         // No 1º acesso o cadastro é obrigatório: sem botão de fechar
         document.getElementById('btn-close-profile').classList.toggle('hidden', firstTime);
+        document.getElementById('btn-profile-skip').classList.toggle('hidden', !firstTime);
         document.getElementById('input-profile-name').value = profileDraft.name;
         document.getElementById('profile-name-error').classList.add('hidden');
         stopCamera();
@@ -4967,9 +5768,8 @@
         stopCamera();
         document.getElementById('modal-profile').classList.add('hidden');
         showToast(`Perfil salvo. Boa partida, ${profile.name}!`);
-        if (!state.isHost) {
-          sendNet({ type: 'HELLO_PEER', proto: NET_PROTO, name: state.playerName, skin: state.selectedSkin, color: state.selectedColor });
-        }
+        if (!state.isHost && state.hostConnected) sendNet(helloPayload());
+        if (state.isHost) broadcastRoster();
       }
 
       /* Recorta o centro em quadrado e reduz para 128x128 (cabe no localStorage) */
@@ -5070,12 +5870,40 @@
         });
       });
 
+      document.getElementById('set-deadzone').addEventListener('input', (e) => {
+        state.settings.deadzone = Number(e.target.value) || 10;
+        savePrefs();
+      });
+      document.getElementById('set-volume').addEventListener('input', (e) => {
+        state.settings.volume = Math.max(0, Math.min(1, (Number(e.target.value) || 0) / 100));
+        sfx.volume = state.settings.volume;
+        savePrefs();
+      });
       document.getElementById('input-profile-name').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') commitProfile();
       });
       document.getElementById('input-profile-name').addEventListener('input', () => {
         document.getElementById('profile-name-error').classList.add('hidden');
       });
+
+      async function shareResult() {
+        const me = state.snakes[state.localSlot];
+        const score = me ? Math.round(me.score) : 100;
+        const text = isInfiniteWorld()
+          ? `🐍 Fiz ${score} de massa na Serpente Arena (recorde: ${state.endlessBest})! Entra na minha sala ${state.roomCode} e tenta passar.`
+          : `🐍 Terminei com ${score} pts na Serpente Arena! Entra na minha sala ${state.roomCode} para a revanche.`;
+        const url = getShareUrl();
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Serpente Arena', text, url }); return; }
+          catch (err) { if (err && err.name === 'AbortError') return; }
+        }
+        try {
+          await navigator.clipboard.writeText(`${text} ${url}`);
+          showToast('Resultado copiado! Cole onde quiser.');
+        } catch (_) {
+          showToast('Não foi possível compartilhar neste aparelho.');
+        }
+      }
 
       /* Convite: compartilhamento nativo no celular, cópia no desktop */
       async function shareInvite() {
@@ -5126,11 +5954,20 @@
         }
         if (target.dataset.preset) {
           sfx.init();
+          if (!state.isHost && state.hostConnected) {
+            showToast('O formato é escolhido pelo anfitrião.');
+            return;
+          }
           applyPreset(target.dataset.preset);
+          broadcastRoster();
           return;
         }
         if (target.dataset.formatBtn) {
           sfx.init();
+          if (!state.isHost && state.hostConnected) {
+            showToast('O formato é escolhido pelo anfitrião.');
+            return;
+          }
           const val = target.dataset.formatBtn;
           if (val === 'endless') {
             state.mode = 'endless';
@@ -5143,6 +5980,7 @@
             state.totalCompetitors = val === '2v2' ? 4 : 6;
           }
           refreshLobbyUI();
+          broadcastRoster();
           return;
         }
         if (target.dataset.themeBtn) {
@@ -5152,26 +5990,45 @@
         }
         if (target.dataset.skinBtn) {
           sfx.init();
+          const skinObj = SKINS.find(sk => sk.id === target.dataset.skinBtn);
+          if (skinObj && !skinUnlocked(skinObj)) {
+            showToast(`🔒 ${skinObj.name}: ${skinObj.unlock}.`);
+            return;
+          }
           state.selectedSkin = target.dataset.skinBtn;
           refreshLobbyUI();
+          if (!state.isHost && state.hostConnected) sendNet(helloPayload());
+          if (state.isHost) broadcastRoster();
           return;
         }
         if (target.dataset.colorBtn) {
           sfx.init();
           state.selectedColor = target.dataset.colorBtn;
           refreshLobbyUI();
+          if (!state.isHost && state.hostConnected) sendNet(helloPayload());
+          if (state.isHost) broadcastRoster();
           return;
         }
         if (target.dataset.diffBtn) {
           sfx.init();
+          if (!state.isHost && state.hostConnected) {
+            showToast('A dificuldade é escolhida pelo anfitrião.');
+            return;
+          }
           state.botDifficulty = target.dataset.diffBtn;
           refreshLobbyUI();
+          broadcastRoster();
           return;
         }
         if (target.dataset.hazBtn) {
           sfx.init();
+          if (!state.isHost && state.hostConnected) {
+            showToast('Os perigos são escolhidos pelo anfitrião.');
+            return;
+          }
           state.hazardLevel = target.dataset.hazBtn;
           refreshLobbyUI();
+          broadcastRoster();
           return;
         }
 
@@ -5205,6 +6062,15 @@
             break;
           case 'btn-save-profile':
             commitProfile();
+            break;
+          case 'btn-profile-skip':
+            state.playerName = 'Visitante';
+            renderAvatarSlots();
+            stopCamera();
+            document.getElementById('modal-profile').classList.add('hidden');
+            if (!state.isHost && state.hostConnected) sendNet(helloPayload());
+            if (state.isHost) broadcastRoster();
+            showToast('Boa partida, Visitante! Dá para criar o perfil depois na aba Sala.');
             break;
           case 'btn-profile-camera':
             startCamera();
@@ -5241,6 +6107,20 @@
           case 'btn-copy-invite':
             shareInvite();
             break;
+          case 'btn-set-turbo-side':
+            state.settings.turboSide = state.settings.turboSide === 'left' ? 'right' : 'left';
+            applySettings(); savePrefs();
+            break;
+          case 'btn-set-motion':
+            state.settings.reducedMotion = !state.settings.reducedMotion;
+            applySettings(); savePrefs();
+            break;
+          case 'btn-ready':
+            state.ready = !state.ready;
+            renderRoster();
+            if (state.isHost) broadcastRoster();
+            else if (state.hostConnected) sendNet({ type: 'READY', ready: state.ready });
+            break;
           case 'btn-start-arena':
           case 'btn-play-again':
             if (!state.isHost) {
@@ -5260,8 +6140,24 @@
             setPaused(false);
             break;
           case 'btn-pause-exit':
+            // Sair é individual: se for anfitrião, o próximo assume a sala
+            // e a partida continua para quem ficou.
+            returnToLobby(true);
+            break;
           case 'btn-back-lobby':
             returnToLobby();
+            break;
+          case 'btn-share-result':
+            shareResult();
+            break;
+          case 'btn-install-app':
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              deferredInstallPrompt.userChoice.then(() => {
+                deferredInstallPrompt = null;
+                document.getElementById('btn-install-app').classList.add('hidden');
+              }).catch(() => {});
+            }
             break;
         }
       });
@@ -5288,12 +6184,25 @@
         state.totalCompetitors = [2, 4, 6].includes(prefs.totalCompetitors) ? prefs.totalCompetitors : 6;
       }
       if (typeof prefs.sound === 'boolean') sfx.enabled = prefs.sound;
+      if (prefs.settings && typeof prefs.settings === 'object') {
+        const st = prefs.settings;
+        state.settings.deadzone = Math.max(4, Math.min(28, Number(st.deadzone) || 10));
+        state.settings.turboSide = st.turboSide === 'left' ? 'left' : 'right';
+        state.settings.reducedMotion = !!st.reducedMotion;
+        state.settings.volume = Math.max(0, Math.min(1, Number(st.volume)));
+        if (!Number.isFinite(state.settings.volume)) state.settings.volume = 1;
+      } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        state.settings.reducedMotion = true;
+      }
       updateSoundLabels();
+      applySettings();
 
       state.profile = loadProfile();
       if (state.profile) state.playerName = state.profile.name;
 
       switchLobbyTab('play');
+      document.getElementById('app-version').textContent = `Serpente Arena ${APP_VERSION}`;
+      renderStatsPanel();
       applyTheme(state.theme);
       renderAvatarSlots();
       document.getElementById('btn-fullscreen-toggle').classList.toggle('hidden', !document.fullscreenEnabled);
@@ -5314,10 +6223,30 @@
       if (!state.profile) openProfileModal();
 
       let lastTime = performance.now();
+      let frameMsAvg = 16;
+      let slowFrames = 0;
       function frameLoop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        const rawMs = now - lastTime;
+        const dt = Math.min(0.05, rawMs / 1000);
         lastTime = now;
         const nowSec = now / 1000;
+        // Qualidade adaptativa: celular sofrendo reduz resolução e efeitos
+        if (rawMs > 0 && rawMs < 250) {
+          frameMsAvg += (rawMs - frameMsAvg) * 0.05;
+          if (!state.lowPerf && state.phase === 'playing') {
+            if (frameMsAvg > 27) {
+              if (++slowFrames > 150) {
+                state.lowPerf = true;
+                dpr = 1;
+                canvas.width = Math.round(viewW * dpr);
+                canvas.height = Math.round(viewH * dpr);
+                showToast('⚙️ Modo desempenho ligado para o jogo ficar fluido.');
+              }
+            } else {
+              slowFrames = 0;
+            }
+          }
+        }
 
         updateArenaSimulation(dt, nowSec);
         renderArena(nowSec, dt);
